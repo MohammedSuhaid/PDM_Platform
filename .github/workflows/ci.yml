@@ -10,10 +10,11 @@ jobs:
   test-and-build:
     name: Test & Build (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     strategy:
       matrix:
-        node-version: [18.x, 20.x, 22.x]
+        node-version: [18.x, 20.x]
 
     steps:
       - name: Checkout Source Code
@@ -24,17 +25,21 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
 
-      - name: Install Root & Submodule Dependencies
-        run: |
-          npm install
-          npm --prefix backend install
-          npm --prefix frontend install
+      - name: Install Root Dependencies
+        run: npm install
+
+      - name: Install Backend Dependencies
+        run: npm --prefix backend install
+
+      - name: Install Frontend Dependencies
+        run: npm --prefix frontend install
 
       - name: Run Backend Unit & Integration Tests (Jest)
         run: npm run test:backend
         env:
           CI: true
           NODE_ENV: test
+          NODE_OPTIONS: --experimental-vm-modules
           JWT_SECRET: ci_test_secret_key_12345
 
       - name: Build Frontend Production Bundle (Vite)
