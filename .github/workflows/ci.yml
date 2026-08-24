@@ -8,6 +8,7 @@ on:
 
 jobs:
   test-and-build:
+    name: Test & Build (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
 
     strategy:
@@ -22,9 +23,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
-          cache: 'npm'
 
-      - name: Install Monorepo Dependencies
+      - name: Install Root & Submodule Dependencies
         run: |
           npm install
           npm --prefix backend install
@@ -32,6 +32,12 @@ jobs:
 
       - name: Run Backend Unit & Integration Tests (Jest)
         run: npm run test:backend
+        env:
+          CI: true
+          NODE_ENV: test
+          JWT_SECRET: ci_test_secret_key_12345
 
       - name: Build Frontend Production Bundle (Vite)
         run: npm run test:frontend
+        env:
+          CI: true
