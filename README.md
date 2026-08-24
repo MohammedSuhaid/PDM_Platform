@@ -127,8 +127,8 @@ nexusedu/
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/your-username/nexusedu.git
-   cd nexusedu
+   git clone https://github.com/syedkafi-lab/CSE470_Project_NexusEdu.git
+   cd CSE470_Project_NexusEdu
    ```
 
 2. **Install all dependencies**:
