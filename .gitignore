@@ -1,0 +1,54 @@
+# Dependency Directories
+node_modules/
+*/node_modules/
+.pnp
+.pnp.js
+
+# Build and Distribution Artifacts
+dist/
+build/
+*/dist/
+*/build/
+
+# Environment Variables and Secrets
+.env
+.env.local
+.env.*.local
+*.env
+!.env.example
+!*/.env.example
+
+# Logs and Debugging
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+*.log
+
+# Coverage and Test Output
+coverage/
+*/coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# Operating System & IDE Files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Temporary Storage & Media Cache
+.tempmediaStorage/
+.user_uploaded/
+uploads/temp/
+*.tmp
+*.temp
+diagram_render.html
+test.txt
