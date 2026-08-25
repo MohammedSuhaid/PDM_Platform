@@ -176,12 +176,16 @@ node qa/e2e-suite.cjs
 
 ## 📑 Documentation Links for Reviewers & Clients
 
-- 📄 **[Software Requirement Specification (SRS)](./docs/SRS_DOCUMENT.md)**
-- 📥 **[Word Document Download (DOCX)](./docs/SRS_DOCUMENT.docx)**
-- 🌐 **[Google Docs Importable Format (HTML)](./docs/SRS_DOCUMENT_GoogleDocs_Ready.html)**
-- 📐 **[Comprehensive Class Diagram](./docs/CLASS_DIAGRAM.md)**
-- 📋 **[Master Feature Checklist (48 Features)](./qa/MASTER_CHECKLIST.md)**
-- 🏆 **[Final SRE Audit Report](./qa/FINAL_AUDIT_REPORT.md)**
+| Document Title | Markdown Specification | Word Document (.docx) | Google Docs Import (.html) |
+|---|:---:|:---:|:---:|
+| **Software Requirement Specification (SRS)** | [SRS_DOCUMENT.md](./docs/SRS_DOCUMENT.md) | [📥 Download DOCX](./docs/SRS_DOCUMENT.docx) | [🌐 Open HTML](./docs/SRS_DOCUMENT_GoogleDocs_Ready.html) |
+| **Technical Implementation Guide** | [IMPLEMENTATION_GUIDE.md](./docs/IMPLEMENTATION_GUIDE.md) | [📥 Download DOCX](./docs/IMPLEMENTATION_GUIDE.docx) | [🌐 Open HTML](./docs/IMPLEMENTATION_GUIDE_GoogleDocs_Ready.html) |
+| **System & Architecture Study Guide** | [STUDY_GUIDE.md](./docs/STUDY_GUIDE.md) | [📥 Download DOCX](./docs/STUDY_GUIDE.docx) | [🌐 Open HTML](./docs/STUDY_GUIDE_GoogleDocs_Ready.html) |
+| **Feature Mapping & Testing Guide** | [FEATURE_GUIDE.md](./docs/FEATURE_GUIDE.md) | [📥 Download DOCX](./docs/FEATURE_GUIDE.docx) | [🌐 Open HTML](./docs/FEATURE_GUIDE_GoogleDocs_Ready.html) |
+| **Master Viva & Live Demonstration Guide** | [VIVA_AND_DEMO_GUIDE.md](./docs/VIVA_AND_DEMO_GUIDE.md) | [📥 Download DOCX](./docs/VIVA_AND_DEMO_GUIDE.docx) | [🌐 Open HTML](./docs/VIVA_AND_DEMO_GUIDE_GoogleDocs_Ready.html) |
+| **Full System Class Diagram** | [CLASS_DIAGRAM.md](./docs/CLASS_DIAGRAM.md) | — | [🖼️ View Image](./docs/class_diagram.png) |
+| **Master 48-Feature Quality Checklist** | [MASTER_CHECKLIST.md](./qa/MASTER_CHECKLIST.md) | — | — |
+| **Final SRE & Audit Report** | [FINAL_AUDIT_REPORT.md](./qa/FINAL_AUDIT_REPORT.md) | — | — |
 
 ---
 

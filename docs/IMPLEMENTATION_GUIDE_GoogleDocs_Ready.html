@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>NexusEdu Technical Implementation Guide</title>
+  <style>
+    @page { size: letter; margin: 1in; }
+    body { font-family: Arial, sans-serif; line-height: 1.6; color: #0f172a; max-width: 850px; margin: 0 auto; padding: 40px 20px; }
+    .cover { text-align: center; padding: 80px 0 40px 0; border-bottom: 2px solid #e2e8f0; margin-bottom: 40px; }
+    h1 { color: #4f46e5; font-size: 22px; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
+    h2 { color: #1e293b; font-size: 16px; margin-top: 20px; }
+    h3 { color: #334155; font-size: 14px; margin-top: 14px; }
+    pre { background: #f1f5f9; padding: 12px; border-radius: 6px; font-family: Consolas, monospace; font-size: 12px; overflow-x: auto; border: 1px solid #cbd5e1; }
+    code { font-family: Consolas, monospace; font-size: 12px; color: #b41e50; background: #f8fafc; padding: 2px 4px; border-radius: 4px; }
+    a { color: #4f46e5; text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="cover">
+    <h1>NEXUSEDU MASTER TECHNICAL IMPLEMENTATION GUIDE</h1>
+    <h2>Under-The-Hood Engine Room: Code-Level Implementation & Subsystems</h2>
+    <p>CSE470 Software Engineering Capstone | Version 2.0 (Production-Hardened)</p>
+  </div>
+  <h1>🛠️ NexusEdu: Master Deep Technical Implementation Guide</h1><blockquote><strong>Document Version</strong>: 2.0 (Production Codebase Engineering & Implementation Guide)</blockquote><blockquote><strong>Course / Capstone</strong>: CSE470 Software Engineering Capstone Project</blockquote><blockquote><strong>Target Audience</strong>: Software Engineers, Technical Evaluators, Code Reviewers & Students</blockquote><blockquote><strong>Repository</strong>: <a href="../README.md">NexusEdu Platform (CSE470)</a></blockquote><blockquote><strong>Scope</strong>: Complete Code-Level Implementation Breakdown of all 10 Modules & 48 Features</blockquote><hr/><h2>📑 Master Table of Contents</h2><ol><li><a href="#1-architectural-blueprint--request-response-pipeline">Architectural Blueprint & Request-Response Pipeline</a></li></ol><ol><li><a href="#2-package-integration--middleware-chains">Package Integration & Middleware Chains</a></li></ol><ol><li><a href="#3-module-by-module-technical-implementation">Module-by-Module Technical Implementation</a></li></ol><ul><li><a href="#module-1-identity-auth--avatar-pipeline">Module 1: Identity, Auth & Avatar Pipeline (F1, F2, F13)</a></li></ul><ul><li><a href="#module-2-academic-explanations--ai-study-portal">Module 2: Academic Explanations & AI Study Portal (F3 → F12)</a></li></ul><ul><li><a href="#module-3-1-on-1-tutoring-token-escrow--webrtc">Module 3: 1-on-1 Tutoring, Token Escrow & WebRTC (F14 → F22)</a></li></ul><ul><li><a href="#module-4-virtual-exam-engine--anti-cheat-proctoring">Module 4: Virtual Exam Engine & Anti-Cheat Proctoring (F33, F34, F46, F47, F48)</a></li></ul><ul><li><a href="#module-5-cryptographic-token-ledger--privilege-shop">Module 5: Cryptographic Token Ledger & Privilege Shop (F35, F36)</a></li></ul><ul><li><a href="#module-6-academic-social-feed--media-ingestion">Module 6: Academic Social Feed & Media Ingestion (F37 → F40)</a></li></ul><ul><li><a href="#module-7-educational-reels--http-206-range-streaming">Module 7: Educational Reels & HTTP 206 Range Streaming (F8-Reels, F9-Reels, F10-Reels)</a></li></ul><ul><li><a href="#module-8-learning-network--dm-privacy-gating">Module 8: Learning Network & DM Privacy Gating (F41 → F45)</a></li></ul><ul><li><a href="#module-9-analytics-gdpr-portability--moderation">Module 9: Analytics, GDPR Portability & Moderation (F25, F26, F27, F28)</a></li></ul><ul><li><a href="#module-10-pure-css-design-tokens-theming--sre">Module 10: Pure CSS Design Tokens, Theming & SRE (F29, F30, F31, F32)</a></li></ul><ol><li><a href="#4-deep-dive-code-walkthroughs-of-complex-subsystems">Deep-Dive Code Walkthroughs of Complex Subsystems</a></li></ol><ul><li><a href="#subsystem-a-http-206-partial-content-chunked-video-streaming">Subsystem A: HTTP 206 Partial Content Chunked Video Streaming</a></li></ul><ul><li><a href="#subsystem-b-linkedin-connection-handshake--mutual-auto-accept">Subsystem B: LinkedIn Connection Handshake & Mutual Auto-Accept</a></li></ul><ul><li><a href="#subsystem-c-hmac-sha256-cryptographic-transaction-ledger">Subsystem C: HMAC-SHA256 Cryptographic Transaction Ledger</a></li></ul><ul><li><a href="#subsystem-d-webrtc-sdpice-signaling-over-socketio">Subsystem D: WebRTC SDP/ICE Signaling over Socket.io</a></li></ul><ul><li><a href="#subsystem-e-real-time-tab-blur-telemetry--page-visibility-api">Subsystem E: Real-Time Tab Blur Telemetry & Page Visibility API</a></li></ul><ul><li><a href="#subsystem-f-zero-fouc-dual-theme-pre-hydration-engine">Subsystem F: Zero-FOUC Dual Theme Pre-Hydration Engine</a></li></ul><ol><li><a href="#5-automated-testing--ephemeral-database-isolation">Automated Testing & Ephemeral Database Isolation</a></li></ol><hr/><h2>1. Architectural Blueprint & Request-Response Pipeline</h2><p>NexusEdu follows an <strong>Asynchronous Service-Oriented MVC Architecture</strong>:</p><pre><code>┌────────────────────────────────────────────────────────────────────────────────────────┐
+│                                CLIENT-SIDE DATA PIPELINE                               │
+│                                                                                        │
+│  [User Action / UI Event]                                                              │
+│           │                                                                            │
+│           ▼                                                                            │
+│  [React Component State] ──(Context Hook: useAuth / useTheme)──&gt; [Optimistic UI Paint] │
+│           │                                                                            │
+│           ├───(HTTP REST / Range Request)───&gt; [Axios API Client (api.js)]              │
+│           │                                                                            │
+│           └───(Real-Time WebSocket Event)───&gt; [Socket.io Client (socket.js)]           │
+└───────────────────────────────────────────┬────────────────────────────────────────────┘
+                                            │ Network Wire (HTTP / WS)
+┌───────────────────────────────────────────▼────────────────────────────────────────────┐
+│                                SERVER-SIDE DATA PIPELINE                               │
+│                                                                                        │
+│  [Express Server Entry (app.js)]                                                       │
+│           │                                                                            │
+│           ▼                                                                            │
+│  [Middleware Chain] ──&gt; Helmet Security ──&gt; CORS ──&gt; Rate Limiter ──&gt; Auth Bearer JWT  │
+│           │                                                                            │
+│           ▼                                                                            │
+│  [Express Route Handler] (e.g., postRoutes.js, connectionRoutes.js)                    │
+│           │                                                                            │
+│           ▼                                                                            │
+│  [Controller Layer] (Validates payload, extracts req.user, handles HTTP response)     │
+│           │                                                                            │
+│           ▼                                                                            │
+│  [Service Layer] (Core business logic, atomic computations, cryptographic signing)     │
+│           │                                                                            │
+│           ▼                                                                            │
+│  [Mongoose ODM Layer] (Schema validation, query aggregation, compound indexing)        │
+│           │                                                                            │
+│           ▼                                                                            │
+│  [MongoDB Database] (Persistent BSON Document Store)                                   │
+└────────────────────────────────────────────────────────────────────────────────────────┘</code></pre><hr/><h2>2. Package Integration & Middleware Chains</h2><h3>2.1 Server Middleware Pipeline (`backend/src/app.js`)</h3><p>Every incoming HTTP request flows sequentially through the following middleware stack:</p><ol><li><strong><code>helmet()</code></strong>: Injects HTTP security headers (<code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options: SAMEORIGIN</code>, <code>Cross-Origin-Opener-Policy</code>).</li></ol><ol><li><strong><code>cors({ origin: true, credentials: true })</code></strong>: Allows authenticated cross-origin requests between the Vite development/production client and the Express backend.</li></ol><ol><li><strong><code>express.json({ limit: '10mb' })</code></strong>: Parses JSON request bodies with payload protection against memory-exhaustion DoS attacks.</li></ol><ol><li><strong><code>express.urlencoded({ extended: true, limit: '10mb' })</code></strong>: Parses URL-encoded form submissions.</li></ol><ol><li><strong><code>express-rate-limit</code></strong>: Implemented on <code>/api/auth</code> routes limiting repeated brute-force login attempts (100 requests per 15 minutes).</li></ol><ol><li><strong>Authentication Middleware (<code>backend/src/middleware/auth.js</code>)</strong>:</li></ol><ul><li>Extracts Bearer token from <code>Authorization: Bearer <token></code> header or <code>req.cookies.token</code>.</li></ul><ul><li>Verifies token signature via <code>jwt.verify(token, process.env.JWT_SECRET)</code>.</li></ul><ul><li>Attaches decoded user identity to <code>req.user</code>.</li></ul><ol><li><strong>Multipart Upload Middleware (<code>backend/src/middleware/upload.js</code>)</strong>:</li></ol><ul><li>Built on <code>multer</code>.</li></ul><ul><li>Validates file extensions and magic bytes (<code>fileFilter</code>).</li></ul><ul><li>Renames incoming files to cryptographic UUIDs (<code>crypto.randomUUID()</code>) to prevent directory traversal attacks (<code>../../etc/passwd</code>).</li></ul><ol><li><strong>Centralized Error Handler (<code>backend/src/middleware/errorHandler.js</code>)</strong>:</li></ol><ul><li>Catches uncaught asynchronous exceptions.</li></ul><ul><li>Logs structured JSON error entries via Winston logger.</li></ul><ul><li>Returns sanitized client error payloads with appropriate HTTP status codes (400, 401, 403, 404, 500).</li></ul><hr/><h2>3. Module-by-Module Technical Implementation</h2><hr/><h3>Module 1: Identity, Auth & Avatar Pipeline</h3><p>#### Implementation Mechanics:</p><ul><li><strong>Password Security</strong>: In <a href="../backend/src/services/authService.js"><code>backend/src/services/authService.js</code></a>, passwords pass through <code>bcrypt.hash(password, 10)</code> before persistence.</li></ul><ul><li><strong>Session Issuance</strong>: Stateless JWTs signed with <code>jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '7d' })</code>.</li></ul><ul><li><strong>Initials Avatar Fallback</strong>: In <a href="../backend/src/models/User.js"><code>backend/src/models/User.js</code></a>, <code>avatar</code> defaults to <code>null</code>. In <a href="../frontend/src/components/Navbar.jsx"><code>frontend/src/components/Navbar.jsx</code></a> and <a href="../frontend/src/components/AvatarPicker.jsx"><code>frontend/src/components/AvatarPicker.jsx</code></a>, when <code>avatar</code> is null, a deterministic CSS color hash computes a colored circle displaying <code>name.split(' ').map(n => n[0]).join('')</code>.</li></ul><ul><li><strong>Accessible Password Toggle</strong>: In <a href="../frontend/src/components/PasswordInput.jsx"><code>frontend/src/components/PasswordInput.jsx</code></a>, the component maintains internal <code>showPassword</code> state and toggles <code><input type={showPassword ? "text" : "password"} /></code> with <code>aria-pressed={showPassword}</code>.</li></ul><hr/><h3>Module 2: Academic Explanations & AI Study Portal</h3><p>#### Implementation Mechanics:</p><ul><li><strong>Markdown & Code Highlighting</strong>: In <a href="../frontend/src/pages/BrowsePage.jsx"><code>frontend/src/pages/BrowsePage.jsx</code></a> and <a href="../frontend/src/components/CodeBlock.jsx"><code>frontend/src/components/CodeBlock.jsx</code></a>, explanations render code snippets with syntax styling.</li></ul><ul><li><strong>Version Snapshots</strong>: In <a href="../backend/src/models/Explanation.js"><code>backend/src/models/Explanation.js</code></a>, updating an explanation pushes <code>{ version: currentVersion, content, editedAt: new Date() }</code> into <code>versionHistory[]</code> and increments <code>version</code>.</li></ul><ul><li><strong>Multi-Dimensional Rubrics</strong>: In <a href="../backend/src/models/Rating.js"><code>backend/src/models/Rating.js</code></a>, ratings store <code>{ overallScore, rubricScores: { clarity, depth, structure }, feedback }</code>.</li></ul><ul><li><strong>Atomic Rating Recalculation</strong>: <a href="../backend/src/services/ratingService.js"><code>backend/src/services/ratingService.js</code></a> runs an atomic aggregation:</li></ul><p><code></code>`javascript</p><p>const stats = await Rating.aggregate([</p><p>{ $match: { explanation: explanationId } },</p><p>{ $group: {</p><p>_id: '$explanation',</p><p>avgRating: { $avg: '$overallScore' },</p><p>avgClarity: { $avg: '$rubricScores.clarity' },</p><p>avgDepth: { $avg: '$rubricScores.depth' },</p><p>avgStructure: { $avg: '$rubricScores.structure' },</p><p>count: { $sum: 1 }</p><p>}}</p><p>]);</p><p><code></code>`</p><ul><li><strong>AI Reading Time & Quizzes</strong>: In <code>BrowsePage.jsx</code>, reading time is computed via <code>Math.ceil(wordCount / 200)</code>. Practice quizzes parse markdown lists and generate interactive option radios with instant validation.</li></ul><hr/><h3>Module 3: 1-on-1 Tutoring, Token Escrow & WebRTC</h3><p>#### Implementation Mechanics:</p><ul><li><strong>Matching Algorithm</strong>: In <a href="../backend/src/services/tutoringService.js"><code>backend/src/services/tutoringService.js</code></a>, matching scores combine Elo reputation, common skills, and overlapping availability:</li></ul><p>$$\text{Score} = w_1 \cdot \text{Rep}_{\text{teach}} + w_2 \cdot \text{Rep}_{\text{learn}} + w_3 \cdot \text{AvailabilityOverlap}$$</p><ul><li><strong>Token Escrow Lock</strong>: When booking a session in <code>tutoringService.js</code>:</li></ul><p><code></code>`javascript</p><p>// Atomically lock student's tokens in escrow</p><p>const user = await User.findOneAndUpdate(</p><p>{ _id: learnerId, tokenBalance: { $gte: requiredTokens } },</p><p>{ $inc: { tokenBalance: -requiredTokens } },</p><p>{ new: true }</p><p>);</p><p>if (!user) throw new Error('insufficient_tokens');</p><p>const session = await TutoringSession.create({</p><p>tutor: tutorId,</p><p>learner: learnerId,</p><p>escrowTokens: requiredTokens,</p><p>status: 'scheduled'</p><p>});</p><p><code></code>`</p><ul><li><strong>WebRTC Signaling</strong>: <a href="../backend/src/sockets/socket.js"><code>backend/src/sockets/socket.js</code></a> relays <code>webrtc:offer</code>, <code>webrtc:answer</code>, and <code>webrtc:ice-candidate</code> events between peers inside a room keyed by <code>session._id</code>.</li></ul><ul><li><strong>Escrow Release</strong>: Upon session conclusion and mutual feedback submission, <code>tutoringService.js</code> atomically increments the tutor's balance and writes an HMAC-SHA256 signed ledger transaction.</li></ul><hr/><h3>Module 4: Virtual Exam Engine & Anti-Cheat Proctoring</h3><p>#### Implementation Mechanics:</p><ul><li><strong>Exam Countdown Synchronization</strong>: In <a href="../backend/src/models/Exam.js"><code>backend/src/models/Exam.js</code></a>, exams store <code>startTime</code> and <code>durationMinutes</code>. In <a href="../frontend/src/pages/ExamPage.jsx"><code>frontend/src/pages/ExamPage.jsx</code></a>, the timer calculates remaining seconds against server epoch time.</li></ul><ul><li><strong>Page Visibility & Blur Detection</strong>:</li></ul><p><code></code>`javascript</p><p>// frontend/src/pages/ExamPage.jsx</p><p>useEffect(() => {</p><p>const handleVisibilityChange = () => {</p><p>if (document.hidden) {</p><p>socket.emit('exam:infraction', {</p><p>examId,</p><p>examineeId: user._id,</p><p>type: 'tab_blur',</p><p>timestamp: new Date().toISOString()</p><p>});</p><p>}</p><p>};</p><p>document.addEventListener('visibilitychange', handleVisibilityChange);</p><p>window.addEventListener('blur', handleVisibilityChange);</p><p>return () => {</p><p>document.removeEventListener('visibilitychange', handleVisibilityChange);</p><p>window.removeEventListener('blur', handleVisibilityChange);</p><p>};</p><p>}, [examId, user._id]);</p><p><code></code>`</p><ul><li><strong>Proctor Intervention</strong>: In <a href="../backend/src/controllers/examController.js"><code>backend/src/controllers/examController.js</code></a>, the invigilator dashboard sends <code>PUT /api/exams/:id/penalize</code> to adjust scores or emit <code>exam:suspend</code> socket events.</li></ul><hr/><h3>Module 5: Cryptographic Token Ledger & Privilege Shop</h3><p>#### Implementation Mechanics:</p><ul><li><strong>HMAC-SHA256 Signature Generation</strong>: In <a href="../backend/src/services/tokenService.js"><code>backend/src/services/tokenService.js</code></a>:</li></ul><p><code></code>`javascript</p><p>import crypto from 'crypto';</p><p>export const generateTransactionSignature = (payload, secret) => {</p><p>const dataString = <code>${payload.fromUser}:${payload.toUser}:${payload.amount}:${payload.type}:${payload.referenceId}</code>;</p><p>return crypto.createHmac('sha256', secret).update(dataString).digest('hex');</p><p>};</p><p><code></code>`</p><ul><li><strong>Double-Entry Balance Verification</strong>: Every transfer updates both sender (<code>$inc: -amount</code>) and recipient (<code>$inc: +amount</code>) within an immutable transaction log.</li></ul><ul><li><strong>Privilege Badge Redemption</strong>: In <a href="../frontend/src/pages/PrivilegeShopPage.jsx"><code>frontend/src/pages/PrivilegeShopPage.jsx</code></a>, users exchange tokens for <code>verified_tutor</code> badges or profile cosmetic flair.</li></ul><hr/><h3>Module 6: Academic Social Feed & Media Ingestion</h3><p>#### Implementation Mechanics:</p><ul><li><strong>Multipart Upload Pipeline</strong>: In <a href="../backend/src/middleware/upload.js"><code>backend/src/middleware/upload.js</code></a>, Multer processes uploads up to 100MB, storing files under <code>backend/uploads/</code> with UUID file keys.</li></ul><ul><li><strong>Connection-Filtered Feed Query</strong>: In <a href="../backend/src/services/postService.js"><code>backend/src/services/postService.js</code></a>:</li></ul><p><code></code>`javascript</p><p>// Retrieve all accepted peer IDs for the viewing user</p><p>const connections = await Connection.find({</p><p>$or: [{ requester: userId }, { recipient: userId }],</p><p>status: 'accepted'</p><p>});</p><p>const connectedUserIds = connections.map(c =></p><p>c.requester.toString() === userId.toString() ? c.recipient : c.requester</p><p>);</p><p>// Feed only includes posts authored by connected peers or self</p><p>const feedPosts = await Post.find({</p><p>author: { $in: [userId, ...connectedUserIds] }</p><p>}).sort({ createdAt: -1 }).populate('author', 'name avatar role');</p><p><code></code>`</p><ul><li><strong>Post Resharing</strong>: In <a href="../backend/src/models/Post.js"><code>backend/src/models/Post.js</code></a>, posts contain optional <code>sharedPost</code> (ObjectId reference) and <code>shareCommentary</code> (String).</li></ul><hr/><h3>Module 7: Educational Reels & HTTP 206 Range Streaming</h3><p>#### Implementation Mechanics:</p><ul><li><strong>HTTP 206 Range Streaming Engine</strong>: Implemented in <a href="../backend/src/services/reelsService.js"><code>backend/src/services/reelsService.js</code></a>. Reads the HTTP <code>Range</code> request header and pipes exact byte slices via <code>fs.createReadStream({ start, end })</code>.</li></ul><ul><li><strong>Zero-Drift Viewport Observer</strong>: In <a href="../frontend/src/pages/ReelsPage.jsx"><code>frontend/src/pages/ReelsPage.jsx</code></a>:</li></ul><p><code></code>`javascript</p><p>useEffect(() => {</p><p>const observer = new IntersectionObserver(</p><p>(entries) => {</p><p>entries.forEach((entry) => {</p><p>if (entry.isIntersecting) {</p><p>const index = Number(entry.target.dataset.index);</p><p>setActiveReelIndex(index);</p><p>}</p><p>});</p><p>},</p><p>{ threshold: 0.65 } // Reel must occupy at least 65% of viewport</p><p>);</p><p>reelCardRefs.current.forEach((el) => el && observer.observe(el));</p><p>return () => observer.disconnect();</p><p>}, [reels]);</p><p><code></code>`</p><hr/><h3>Module 8: Learning Network & DM Privacy Gating</h3><p>#### Implementation Mechanics:</p><ul><li><strong>Multi-State Handshake</strong>: In <a href="../backend/src/models/Connection.js"><code>backend/src/models/Connection.js</code></a>, indexed uniquely by <code>{ requester: 1, recipient: 1 }</code>.</li></ul><ul><li><strong>Mutual Ping-Pong Auto-Accept</strong>: In <a href="../backend/src/services/connectionService.js"><code>backend/src/services/connectionService.js</code></a>:</li></ul><p><code></code>`javascript</p><p>// If Bob already sent a pending request to Alice, Alice requesting Bob auto-accepts</p><p>const reversePending = await Connection.findOne({</p><p>requester: recipientId,</p><p>recipient: requesterId,</p><p>status: 'pending'</p><p>});</p><p>if (reversePending) {</p><p>reversePending.status = 'accepted';</p><p>reversePending.respondedAt = new Date();</p><p>await reversePending.save();</p><p>return reversePending;</p><p>}</p><p><code></code>`</p><ul><li><strong>HTTP 403 DM Gating</strong>: In <a href="../backend/src/services/messageService.js"><code>backend/src/services/messageService.js</code></a>:</li></ul><p><code></code>`javascript</p><p>const isConnected = await Connection.exists({</p><p>$or: [</p><p>{ requester: senderId, recipient: recipientId, status: 'accepted' },</p><p>{ requester: recipientId, recipient: senderId, status: 'accepted' }</p><p>]</p><p>});</p><p>const hasActiveSession = await TutoringSession.exists({</p><p>$or: [</p><p>{ tutor: senderId, learner: recipientId, status: { $in: ['scheduled', 'in_progress'] } },</p><p>{ tutor: recipientId, learner: senderId, status: { $in: ['scheduled', 'in_progress'] } }</p><p>]</p><p>});</p><p>if (!isConnected && !hasActiveSession) {</p><p>const err = new Error('not_connected');</p><p>err.statusCode = 403;</p><p>throw err;</p><p>}</p><p><code></code>`</p><hr/><h3>Module 9: Analytics, GDPR Portability & Moderation</h3><p>#### Implementation Mechanics:</p><ul><li><strong>GDPR Export Pipeline</strong>: In <a href="../backend/src/services/analyticsService.js"><code>backend/src/services/analyticsService.js</code></a>, <code>/api/analytics/gdpr-export</code> queries all collections (<code>User</code>, <code>Post</code>, <code>Comment</code>, <code>Message</code>, <code>Rating</code>, <code>Exam</code>) where <code>userId</code> matches, assembling an immutable JSON archive stream.</li></ul><ul><li><strong>Admin Moderation Queue</strong>: In <a href="../backend/src/models/Report.js"><code>backend/src/models/Report.js</code></a>, reported content items are reviewed by users with <code>role: 'admin'</code>.</li></ul><hr/><h3>Module 10: Pure CSS Design Tokens, Theming & SRE</h3><p>#### Implementation Mechanics:</p><ul><li><strong>CSS Custom Properties</strong>: In <a href="../frontend/src/index.css"><code>frontend/src/index.css</code></a>:</li></ul><p><code></code>`css</p><p>:root, [data-theme="dark"] {</p><p>--bg-main: #020617;</p><p>--bg-card: #0b1120;</p><p>--bg-input: #0b1120;</p><p>--bg-subtle: #0f172a;</p><p>--text-main: #f8fafc;</p><p>--text-muted: #94a3b8;</p><p>--border: #1e293b;</p><p>--primary: #4f46e5;</p><p>}</p><p>[data-theme="light"] {</p><p>--bg-main: #f8fafc;</p><p>--bg-card: #ffffff;</p><p>--bg-input: #ffffff;</p><p>--bg-subtle: #f1f5f9;</p><p>--text-main: #0f172a;</p><p>--text-muted: #64748b;</p><p>--border: #cbd5e1;</p><p>--primary: #4f46e5;</p><p>}</p><p><code></code>`</p><ul><li><strong>Pre-Hydration FOUC Elimination</strong>: In <a href="../frontend/index.html"><code>frontend/index.html</code></a>:</li></ul><p><code></code>`html</p><p><head></p><p><script></p><p>(function() {</p><p>var theme = localStorage.getItem('et.theme') || 'dark';</p><p>document.documentElement.dataset.theme = theme;</p><p>})();</p><p></script></p><p></head></p><p><code></code>`</p><ul><li><strong>Global Command Palette</strong>: In <a href="../frontend/src/components/CommandPalette.jsx"><code>frontend/src/components/CommandPalette.jsx</code></a>, keyboard listener on <code>keydown</code> (<code>e.ctrlKey && e.key === 'k'</code>) opens a global navigation modal.</li></ul><hr/><h2>4. Deep-Dive Code Walkthroughs of Complex Subsystems</h2><hr/><h3>Subsystem A: HTTP 206 Partial Content Chunked Video Streaming</h3><pre><code>// backend/src/services/reelsService.js
+import fs from 'fs';
+import path from 'path';
+
+export const streamReelVideo = (req, res, videoPath) =&gt; {
+  const stat = fs.statSync(videoPath);
+  const fileSize = stat.size;
+  const range = req.headers.range;
+
+  if (range) {
+    // Parse Range header e.g. "bytes=0-1048576"
+    const parts = range.replace(/bytes=/, "").split("-");
+    const start = parseInt(parts[0], 10);
+    const end = parts[1] ? parseInt(parts[1], 10) : Math.min(start + 1024 * 1024 * 2, fileSize - 1); // 2MB Chunk
+
+    const chunksize = (end - start) + 1;
+    const file = fs.createReadStream(videoPath, { start, end });
+    
+    const head = {
+      'Content-Range': `bytes ${start}-${end}/${fileSize}`,
+      'Accept-Ranges': 'bytes',
+      'Content-Length': chunksize,
+      'Content-Type': 'video/mp4',
+    };
+
+    res.writeHead(206, head);
+    file.pipe(res);
+  } else {
+    // Full file fallback
+    const head = {
+      'Content-Length': fileSize,
+      'Content-Type': 'video/mp4',
+    };
+    res.writeHead(200, head);
+    fs.createReadStream(videoPath).pipe(res);
+  }
+};</code></pre><hr/><h3>Subsystem B: LinkedIn Connection Handshake & Mutual Auto-Accept</h3><pre><code>// backend/src/services/connectionService.js
+export const requestConnection = async (requesterId, recipientId, roleData) =&gt; {
+  if (requesterId.toString() === recipientId.toString()) {
+    throw new Error('cannot_connect_self');
+  }
+
+  // Check if recipient already sent a request to requester
+  const reverseRequest = await Connection.findOne({
+    requester: recipientId,
+    recipient: requesterId,
+    status: 'pending'
+  });
+
+  if (reverseRequest) {
+    // Mutual intent detected: Auto-accept both parties
+    reverseRequest.status = 'accepted';
+    reverseRequest.respondedAt = new Date();
+    await reverseRequest.save();
+    return reverseRequest;
+  }
+
+  // Create new pending connection
+  return await Connection.findOneAndUpdate(
+    { requester: requesterId, recipient: recipientId },
+    { 
+      status: 'pending', 
+      requesterRole: roleData.requesterRole,
+      recipientRole: roleData.recipientRole,
+      createdAt: new Date()
+    },
+    { upsert: true, new: true }
+  );
+};</code></pre><hr/><h3>Subsystem C: HMAC-SHA256 Cryptographic Transaction Ledger</h3><pre><code>// backend/src/services/tokenService.js
+import crypto from 'crypto';
+import SkillPointTransaction from '../models/SkillPointTransaction.js';
+import User from '../models/User.js';
+
+export const transferTokens = async (fromUserId, toUserId, amount, type, referenceId) =&gt; {
+  const secret = process.env.JWT_SECRET || 'fallback_secret_key';
+
+  // 1. Generate cryptographic HMAC signature
+  const rawPayload = `${fromUserId}:${toUserId}:${amount}:${type}:${referenceId}`;
+  const signature = crypto.createHmac('sha256', secret).update(rawPayload).digest('hex');
+
+  // 2. Perform atomic double-entry balance adjustment
+  const sender = await User.findOneAndUpdate(
+    { _id: fromUserId, tokenBalance: { $gte: amount } },
+    { $inc: { tokenBalance: -amount } },
+    { new: true }
+  );
+  if (!sender) throw new Error('insufficient_tokens');
+
+  await User.findByIdAndUpdate(toUserId, { $inc: { tokenBalance: amount } });
+
+  // 3. Record immutable signed ledger entry
+  return await SkillPointTransaction.create({
+    fromUser: fromUserId,
+    toUser: toUserId,
+    amount,
+    type,
+    referenceId,
+    signature,
+    status: 'completed'
+  });
+};</code></pre><hr/><h3>Subsystem D: WebRTC SDP/ICE Signaling over Socket.io</h3><pre><code>// backend/src/sockets/socket.js
+export const initSocketServer = (io) =&gt; {
+  io.on('connection', (socket) =&gt; {
+    // Join private session room
+    socket.on('webrtc:join_room', ({ roomId, userId }) =&gt; {
+      socket.join(roomId);
+      socket.to(roomId).emit('webrtc:user_joined', { userId, socketId: socket.id });
+    });
+
+    // Relay SDP Offer
+    socket.on('webrtc:offer', ({ roomId, sdp }) =&gt; {
+      socket.to(roomId).emit('webrtc:offer', { sdp, from: socket.id });
+    });
+
+    // Relay SDP Answer
+    socket.on('webrtc:answer', ({ roomId, sdp }) =&gt; {
+      socket.to(roomId).emit('webrtc:answer', { sdp, from: socket.id });
+    });
+
+    // Relay ICE Network Candidate
+    socket.on('webrtc:ice_candidate', ({ roomId, candidate }) =&gt; {
+      socket.to(roomId).emit('webrtc:ice_candidate', { candidate, from: socket.id });
+    });
+  });
+};</code></pre><hr/><h3>Subsystem E: Real-Time Tab Blur Telemetry & Page Visibility API</h3><pre><code>// frontend/src/pages/ExamPage.jsx
+const logInfraction = useCallback((infractionType) =&gt; {
+  setInfractions(prev =&gt; prev + 1);
+  socket.emit('exam:infraction', {
+    examId,
+    examineeId: user._id,
+    examineeName: user.name,
+    type: infractionType,
+    timestamp: new Date().toISOString()
+  });
+}, [examId, user, socket]);
+
+useEffect(() =&gt; {
+  const onVisibilityChange = () =&gt; {
+    if (document.hidden) logInfraction('tab_blur');
+  };
+  const onWindowBlur = () =&gt; logInfraction('window_unfocus');
+
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  window.addEventListener('blur', onWindowBlur);
+
+  return () =&gt; {
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    window.removeEventListener('blur', onWindowBlur);
+  };
+}, [logInfraction]);</code></pre><hr/><h3>Subsystem F: Zero-FOUC Dual Theme Pre-Hydration Engine</h3><pre><code>&lt;!-- frontend/index.html --&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8" /&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;
+  &lt;title&gt;NexusEdu&lt;/title&gt;
+  &lt;!-- Pre-render theme script: Eliminates Flash of Unstyled Content --&gt;
+  &lt;script&gt;
+    (function() {
+      try {
+        var savedTheme = localStorage.getItem('et.theme') || 'dark';
+        document.documentElement.dataset.theme = savedTheme;
+      } catch (e) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    })();
+  &lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div id="root"&gt;&lt;/div&gt;
+  &lt;script type="module" src="/src/main.jsx"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre><hr/><h2>5. Automated Testing & Ephemeral Database Isolation</h2><p>Every Jest test suite spins up a real, isolated in-memory MongoDB replica via <code>mongodb-memory-server</code>, ensuring 100% isolation with zero side-effects on development databases:</p><pre><code>// Example Test Setup Pattern (e.g. backend/tests/authService.test.js)
+import mongoose from 'mongoose';
+import { MongoMemoryServer } from 'mongodb-memory-server';
+
+let mongoServer;
+
+beforeAll(async () =&gt; {
+  mongoServer = await MongoMemoryServer.create();
+  const uri = mongoServer.getUri();
+  await mongoose.connect(uri);
+});
+
+afterAll(async () =&gt; {
+  await mongoose.disconnect();
+  await mongoServer.stop();
+});
+
+afterEach(async () =&gt; {
+  const collections = mongoose.connection.collections;
+  for (const key in collections) {
+    await collections[key].deleteMany({});
+  }
+});</code></pre><hr/><h2>🎯 Verification Links</h2><ul><li>📄 <strong><a href="./SRS_DOCUMENT.md">Master Software Requirement Specification (SRS)</a></strong></li></ul><ul><li>📐 <strong><a href="./CLASS_DIAGRAM.md">Full System Class Diagram</a></strong></li></ul><ul><li>📚 <strong><a href="./STUDY_GUIDE.md">System & Architecture Study Guide</a></strong></li></ul><ul><li>🎓 <strong><a href="./VIVA_AND_DEMO_GUIDE.md">Master Viva & Live Demonstration Guide</a></strong></li></ul><ul><li>📋 <strong><a href="./FEATURE_GUIDE.md">Master Feature & Testing Guide</a></strong></li></ul>
+</body>
+</html>
