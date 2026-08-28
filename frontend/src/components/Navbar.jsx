@@ -1,6 +1,7 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import NotificationBell from './NotificationBell';
 
 export default function Navbar({ onOpenCommandPalette }) {
   const { user, logout } = useAuth();
@@ -105,9 +106,9 @@ export default function Navbar({ onOpenCommandPalette }) {
           className="btn btn-outline btn-xs"
           style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--text-muted)', padding: '0.3rem 0.6rem' }}
           onClick={onOpenCommandPalette}
-          title="Search or jump to page (Ctrl + K)"
+          title="Search users, tutors, or jump to page (Ctrl + K)"
         >
-          <span>🔍 Search...</span>
+          <span>🔍 Search users...</span>
           <kbd style={{ background: 'rgba(0,0,0,0.2)', padding: '1px 5px', borderRadius: '4px', fontSize: '0.7rem', border: '1px solid var(--border)' }}>Ctrl K</kbd>
         </button>
 
@@ -152,6 +153,9 @@ export default function Navbar({ onOpenCommandPalette }) {
             >
               ⚡ {user.reputation?.elo || 1200}
             </Link>
+
+            {/* Facebook-style Notification Bell */}
+            <NotificationBell />
 
             {/* D4 & D5 Fix: Interactive Profile Target with Initials Fallback */}
             <Link

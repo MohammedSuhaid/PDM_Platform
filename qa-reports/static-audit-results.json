@@ -1,0 +1,12 @@
+{
+  "stubs": [],
+  "emptyCatch": [],
+  "noOps": [
+    {
+      "file": "frontend/src/context/ThemeContext.jsx",
+      "count": 1
+    }
+  ],
+  "hardcodedMocks": [],
+  "controllerMockReturns": []
+}

@@ -38,4 +38,54 @@ describe('userService', () => {
     expect(updated.skillsTeach).toContain('React');
     expect(updated.skillsLearn).toContain('Python');
   });
+
+  it('returns profile with detailed sessionStats and explanationStats star distributions', async () => {
+    const user = await authService.registerUser({
+      name: 'Stats User',
+      email: 'stats@example.com',
+      password: 'password123',
+      role: 'tutor'
+    });
+    const peer = await authService.registerUser({
+      name: 'Peer User',
+      email: 'peer_stats@example.com',
+      password: 'password123'
+    });
+
+    // Create completed tutoring session
+    const TutoringSession = (await import('../src/models/TutoringSession.js')).default;
+    await TutoringSession.create({
+      tutor: user.user._id,
+      learner: peer.user._id,
+      skill: 'TypeScript',
+      scheduledTime: new Date(),
+      status: 'completed',
+      feedback: { tutorRating: 5, learnerRating: 4 }
+    });
+
+    // Create explanation with rating
+    const Explanation = (await import('../src/models/Explanation.js')).default;
+    const Rating = (await import('../src/models/Rating.js')).default;
+    const expl = await Explanation.create({
+      title: 'Stats Lesson',
+      content: 'Deep explanation',
+      author: user.user._id,
+      isApproved: true
+    });
+    await Rating.create({
+      explanation: expl._id,
+      user: peer.user._id,
+      overallScore: 5
+    });
+
+    const profile = await userService.getUserProfile(user.user._id);
+    expect(profile.sessionStats).toBeDefined();
+    expect(profile.sessionStats.totalCompleted).toBe(1);
+    expect(profile.sessionStats.starDistribution[5]).toBe(1);
+    expect(profile.sessionStats.starDistribution[4]).toBe(0);
+
+    expect(profile.explanationStats).toBeDefined();
+    expect(profile.explanationStats.totalPublished).toBe(1);
+    expect(profile.explanationStats.starDistribution[5]).toBe(1);
+  });
 });

@@ -48,3 +48,19 @@ export const getSkillSwapListings = async (req, res, next) => {
     next(error);
   }
 };
+
+export const getDiscovery = async (req, res, next) => {
+  try {
+    const users = await userService.getDiscoveryUsers({
+      role: req.query.role,
+      userRoles: req.query.userRoles,
+      skill: req.query.skill,
+      search: req.query.search,
+      excludeUserId: req.user ? req.user._id : undefined
+    });
+    res.json(users);
+  } catch (error) {
+    next(error);
+  }
+};
+

@@ -11,13 +11,18 @@ import Post from '../src/models/Post.js';
 let mongoServer;
 
 beforeAll(async () => {
-  mongoServer = await MongoMemoryServer.create();
+  try {
+    mongoServer = await MongoMemoryServer.create();
+  } catch (e) {
+    await new Promise(r => setTimeout(r, 600));
+    mongoServer = await MongoMemoryServer.create();
+  }
   await mongoose.connect(mongoServer.getUri());
 });
 
 afterAll(async () => {
   await mongoose.disconnect();
-  await mongoServer.stop();
+  if (mongoServer) await mongoServer.stop();
 });
 
 afterEach(async () => {

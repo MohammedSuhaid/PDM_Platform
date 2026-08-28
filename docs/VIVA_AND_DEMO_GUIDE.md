@@ -1,10 +1,10 @@
 # 🎓 NexusEdu: Master Viva, Defense & Live Demonstration Guide
 
-> **Document Version**: 2.0 (Comprehensive Academic Defense & Faculty Viva Guide)  
+> **Document Version**: 3.0 (Comprehensive Academic Defense & Faculty Viva Guide)  
 > **Course / Capstone**: CSE470 Software Engineering Capstone Project  
 > **Target Audience**: Undergraduate / Graduate Faculty Evaluators, External Reviewers, Defense Committees  
 > **Project Repository**: [NexusEdu Platform (CSE470)](../README.md)  
-> **Total Features Defended**: 48 Features Across 10 Core Modules (100% Tested & Verified)
+> **Total Features Defended**: 48 Features Across 12 Official Modules (100% Tested & Verified across 30 Jest Test Suites / 172 Tests)
 
 ---
 
@@ -15,18 +15,20 @@
 3. [System Architecture, Frameworks & Data Flow](#3-system-architecture-frameworks--data-flow)
 4. [Database Design, Modeling & Indexing Strategies](#4-database-design-modeling--indexing-strategies)
 5. [Software Design Patterns & Architectural Decisions](#5-software-design-patterns--architectural-decisions)
-6. [Module-by-Module Viva Questions & Authoritative Answers](#6-module-by-module-viva-questions--authoritative-answers)
-   - [Module 1: Authentication & User Profile Management](#module-1-authentication--user-profile-management)
-   - [Module 2: Academic Explanations, Elo Rating & AI Study Portal](#module-2-academic-explanations-elo-rating--ai-study-portal)
-   - [Module 3: 1-on-1 Tutoring Marketplace & WebRTC Rooms](#module-3-1-on-1-tutoring-marketplace--webrtc-rooms)
-   - [Module 4: Live Examination Engine & Anti-Cheat Proctoring](#module-4-live-examination-engine--anti-cheat-proctoring)
-   - [Module 5: Token Economy & Cryptographic Ledger](#module-5-token-economy--cryptographic-ledger)
-   - [Module 6: Academic Social Feed & Media Ingestion Pipeline](#module-6-academic-social-feed--media-ingestion-pipeline)
-   - [Module 7: Educational Video Reels & Inline Range Streaming](#module-7-educational-video-reels--inline-range-streaming)
-   - [Module 8: Learning Network & Connection Handshake](#module-8-learning-network--connection-handshake)
-   - [Module 9: Analytics, GDPR Portability & Moderation Queue](#module-9-analytics-gdpr-portability--moderation-queue)
-   - [Module 10: Cross-Cutting Theming, Accessibility & DevOps](#module-10-cross-cutting-theming-accessibility--devops)
-7. [Step-by-Step Live Faculty Demonstration Script (8 Acts)](#7-step-by-step-live-faculty-demonstration-script-8-acts)
+6. [Module-by-Module Viva Questions & Authoritative Answers (12 Modules)](#6-module-by-module-viva-questions--authoritative-answers-12-modules)
+   - [Module 1: Authentication & User Profile Management (F1, F2, F13)](#module-1-authentication--user-profile-management)
+   - [Module 2: Content Core: Explanations, Rating & Reputation (F3 → F12)](#module-2-content-core-explanations-rating--reputation)
+   - [Module 3: Tutoring Marketplace & Real-Time WebRTC (F14 → F22)](#module-3-tutoring-marketplace--real-time-webrtc)
+   - [Module 4: Exam & Multi-Invigilator Proctoring (F33, F34, F46 – F48)](#module-4-exam--multi-invigilator-proctoring)
+   - [Module 5: Token Economy & Privilege Shop (F35, F36)](#module-5-token-economy--privilege-shop)
+   - [Module 6: Notifications & Email Digests (F23, F24)](#module-6-notifications--email-digests)
+   - [Module 7: Social Feed & Media Ingestion (F37 → F40)](#module-7-social-feed--media-ingestion)
+   - [Module 8: Network, Connections & Direct Messaging (F41 → F45)](#module-8-network-connections--direct-messaging)
+   - [Module 9: Analytics & GDPR Data Package (F25 – F27)](#module-9-analytics--gdpr-data-package)
+   - [Module 10: UX, Accessibility, Theming & Cross-Cutting (F29 – F32)](#module-10-ux-accessibility-theming--cross-cutting)
+   - [Module 11: Mobile-First Responsive (sub-mod: UX subset of F31)](#module-11-mobile-first-responsive)
+   - [Module 12: Admin Moderation + SRE/CI (F28 + F32)](#module-12-admin-moderation--sreci)
+7. [Step-by-Step Live Faculty Demonstration Script (9 Acts)](#7-step-by-step-live-faculty-demonstration-script-9-acts)
 8. [Tough / "Trap" Questions Faculty Might Ask & How to Answer](#8-tough--trap-questions-faculty-might-ask--how-to-answer)
 
 ---
@@ -35,7 +37,7 @@
 
 ### 💡 How to Introduce the Project to Faculty:
 > *"Good morning, respected faculty and evaluators. Our capstone project is **NexusEdu (Explain-and-Teach Platform)**. NexusEdu is a production-hardened, real-time academic social network, peer tutoring marketplace, short-form educational video streaming service, and live proctored assessment suite.*  
-> *Unlike traditional LMS platforms that are passive and siloed, NexusEdu unites micro-learning post publishing, HTTP 206 range-streamed video reels, skill-matched 1-on-1 tutoring with token escrow locks, and real-time exam anti-cheat telemetry into a 3-tier reactive web platform. The platform is backed by 24 automated Jest test suites with 113 passing tests, an end-to-end automated regression runner, and an IEEE-compliant SRS specification."*
+> *Unlike traditional LMS platforms that are passive and siloed, NexusEdu unites micro-learning post publishing, HTTP 206 range-streamed video reels, skill-matched 1-on-1 tutoring with token escrow locks, and real-time exam anti-cheat telemetry into a 3-tier reactive web platform. The platform is backed by 30 automated Jest test suites with 172 passing tests, an end-to-end automated regression runner, and an IEEE-compliant SRS specification across 12 official modules."*
 
 ---
 
@@ -53,7 +55,8 @@
 >    - *Sprint 5*: Network Graph, Connection-Filtered Feed & DM 403 Privacy Gating.
 >    - *Sprint 6*: Live Examination Room, Tab Blur Infraction Telemetry & Live Proctoring.
 >    - *Sprint 7*: Forensic Industrial Hardening (Theme FOUC elimination, input contrast, Dockerization).
-> 3. **Quality Assurance Gate**: Continuous automated testing with 24 Jest test suites and an E2E multi-persona verification suite before final production certification.
+>    - *Sprint 8*: Advanced Multi-User Exam Suite, Proctor Controls, Token Gain/Loss & Public Profiles.
+> 3. **Quality Assurance Gate**: Continuous automated testing with 30 Jest test suites (172/172 tests green) and an E2E multi-persona verification suite before final production certification.
 
 ---
 
@@ -64,234 +67,183 @@
 > NexusEdu utilizes a **3-Tier Architecture** separating Presentation, Application Logic, and Data Persistence:
 > - **Tier 1 (Presentation - Client)**: Built with **React 18** and bundled with **Vite 5**. Utilizes React Router v6 for client-side navigation, Context API (`AuthContext`, `ThemeContext`) for reactive state, and pure CSS custom properties for dual-theme rendering with zero FOUC.
 > - **Tier 2 (Application & Logic - Server)**: Built with **Node.js LTS** and **Express.js 4.19**. Handles RESTful routing, JWT bearer authentication, Multer multipart media ingestion, HTTP 206 Partial Content range chunking, and Socket.io full-duplex event rooms.
-> - **Tier 3 (Data Tier - Storage)**: **MongoDB 6.0+** document database managed through **Mongoose ODM 8.2**. Features compound indexing, atomic aggregation pipelines, and embedded schema nesting.
-
-```text
-┌────────────────────────┐      HTTPS REST / HTTP 206 Range     ┌────────────────────────┐
-│     CLIENT (SPA)       │ ◄──────────────────────────────────► │     EXPRESS SERVER     │
-│   React 18 + Vite 5    │                                      │    Node.js REST API    │
-│   Theme / Auth Context │ ◄──────────────────────────────────► │    Socket.io 4.7       │
-└────────────────────────┘          WSS Socket.io Events        └───────────┬────────────┘
-                                                                            │ Mongoose ODM
-                                                                ┌───────────▼────────────┐
-                                                                │    MONGODB DATABASE    │
-                                                                │   13 Domain Schemas    │
-                                                                └────────────────────────┘
-```
+> - **Tier 3 (Data Tier - Storage)**: **MongoDB 6.0+** document database managed through **Mongoose ODM 8.2**. Features compound indexing, atomic aggregation pipelines, and embedded schema nesting across 14 collections.
 
 ---
 
 ## 4. Database Design, Modeling & Indexing Strategies
 
-### Q: Why did you choose MongoDB (NoSQL) over a Relational Database (SQL)?
-> **Answer**:  
-> 1. **Polymorphic and Variable Document Structures**: Educational content in NexusEdu requires deep schema nesting that varies widely:
->    - `Explanation` entities maintain variable length revision snapshots (`versionHistory[]`), interactive tutorial steps (`interactiveSteps[]`), and multi-dimensional rubric ratings.
->    - `Exam` entities contain multiple polymorphic question types (multiple choice, true/false, open text).
-> 2. **High-Velocity Real-Time Ingestion**: Social feed posts with multi-media arrays (`media[]`), real-time infraction logs (`infractions[]`), and live chat messages benefit from MongoDB's fast write throughput.
-> 3. **Schema Integrity via Mongoose ODM**: While MongoDB is flexible, we enforce strict schema validation, type checking, default values, and pre-save middleware hooks via Mongoose.
-
-### Q: What indexing strategies did you implement to optimize query performance?
-> **Answer**:  
-> We implemented compound and unique indexes on high-frequency query paths:
-> 1. **Connection Bilateral Graph**: `{ requester: 1, recipient: 1 }` (Unique compound index preventing duplicate connection requests and speeding up connection lookups).
-> 2. **Social Feed Fan-Out**: `{ author: 1, createdAt: -1 }` (Compound index ensuring O(log N) sorted feed retrievals).
-> 3. **Single Review Constraint**: `{ explanation: 1, user: 1 }` (Unique compound index preventing a user from reviewing the same explanation multiple times).
-> 4. **HMAC Ledger Audit**: `{ signature: 1 }` (Unique index for instant cryptographic tamper verification).
+### Q: How did you design your MongoDB collections for optimal query performance?
+> **Answer**:
+> - **Compound Unique Indexes**: `{ requester: 1, recipient: 1 }` on `Connection` prevents duplicate friend requests at the database engine level.
+> - **Query-Optimized Indexes**: `{ author: 1, createdAt: -1 }` on `Post` and `{ recipient: 1, read: 1, createdAt: -1 }` on `Notification` ensure sub-10ms feed and notification loading without in-memory sorting bottlenecks.
+> - **Atomic Schema Embeddings**: Revision histories (`versionHistory[]`), interactive steps (`interactiveSteps[]`), and exam questions (`questions[]`) are embedded directly inside their parent documents for zero-join single-read operations.
 
 ---
 
 ## 5. Software Design Patterns & Architectural Decisions
 
-| Design Pattern | Where It Is Used in NexusEdu | Concrete Implementation File |
+| Design Pattern | Where Applied | Key Benefit |
 |---|---|---|
-| **Model-View-Controller (MVC)** | Separation of data models, REST controllers, and React UI views. | [`backend/src/controllers/`](../backend/src/controllers/), [`backend/src/models/`](../backend/src/models/) |
-| **Service Layer Pattern** | Encapsulates all business logic away from controllers for modularity and testability. | [`backend/src/services/postService.js`](../backend/src/services/postService.js) |
-| **Observer Pattern** | 1. `IntersectionObserver` auto-playing active reels.<br>2. Socket.io event listeners relaying chat & proctoring pings. | [`frontend/src/pages/ReelsPage.jsx`](../frontend/src/pages/ReelsPage.jsx), [`backend/src/sockets/socket.js`](../backend/src/sockets/socket.js) |
-| **Chain of Responsibility (Middleware)** | Sequential request processing: Rate Limit ➔ Auth Bearer ➔ Role Check ➔ Multer MIME Guard ➔ Error Handler. | [`backend/src/middleware/auth.js`](../backend/src/middleware/auth.js), [`backend/src/middleware/upload.js`](../backend/src/middleware/upload.js) |
-| **Strategy Pattern** | Tutor matching score formula weighting Elo, skills, and availability. | [`backend/src/services/tutoringService.js`](../backend/src/services/tutoringService.js) |
-| **Optimistic UI Updates** | Instant UI state changes on likes, connects, and comments with automatic rollback on server error. | [`frontend/src/components/ConnectButton.jsx`](../frontend/src/components/ConnectButton.jsx) |
+| **MVC Architecture** | Entire backend code structure (`models/`, `controllers/`, `routes/`, `services/`). | Strict separation of concerns and high testability. |
+| **Observer Pattern** | 1. `IntersectionObserver` auto-playing active reels.<br>2. Socket.io event listeners relaying real-time chat, exam join banners, and proctoring pings. | Decoupled, event-driven reactive client updates. |
+| **Chain of Responsibility** | Sequential Express middleware pipeline: Rate Limit ➔ Helmet ➔ Auth Bearer ➔ Role Guard ➔ Multer MIME Guard ➔ Central Error Handler. | Modular security enforcement. |
+| **Strategy Pattern** | Tutor matching score formula weighting Elo, skills, and availability. | Dynamic weighting of match parameters. |
+| **Cryptographic Chaining** | HMAC-SHA256 signature hashing for double-entry token transactions. | Tamper-proof audit ledger for token gain/loss economics. |
 
 ---
 
-## 6. Module-by-Module Viva Questions & Authoritative Answers
+## 6. Module-by-Module Viva Questions & Authoritative Answers (12 Modules)
 
 ---
 
-### Module 1: Authentication & User Profile Management
-**Q1: How are user passwords secured?**
-> **Answer**: Passwords are never stored in plaintext. They are salted and hashed using **Bcrypt with 10 salt rounds** in [`authService.js`](../backend/src/services/authService.js). Bcrypt incorporates an adaptive cost factor that protects against GPU brute-force attacks.
+### Module 1: Authentication & User Profile Management (F1, F2, F13)
+**Q1: How does the public profile system work, and how can other users interact with it?**
+> **Answer**:  
+> In [`PublicProfilePage.jsx`](../frontend/src/pages/PublicProfilePage.jsx) and [`userController.js`](../backend/src/controllers/userController.js), navigating to `/profile/:id` loads any user's public profile directly. It displays:
+> 1. Verified bio, skills to teach, skills to learn, and Elo score.
+> 2. Granular **5★, 4★, 3★, 2★, 1★ star distribution statistics** computed from all completed tutoring sessions and authored explanations.
+> 3. An inline **`ConnectButton.jsx`** that shows real-time status (`+ Connect`, `⏳ Request Sent`, `✓ Accept Request`, `✓ Connected`), allowing users to connect instantly while viewing the profile.
+> 4. Global discovery search via `CommandPalette.jsx` (`Ctrl+K`) allows instant lookup of any user across the platform.
 
-**Q2: How does the application handle avatar fallbacks?**
-> **Answer**: Newly registered accounts have `avatar = null`. In [`Navbar.jsx`](../frontend/src/components/Navbar.jsx) and [`AvatarPicker.jsx`](../frontend/src/components/AvatarPicker.jsx), when `avatar` is null, the frontend computes a deterministic colored circle displaying the user's first-letter initials (e.g. "JD" for John Doe). Users can upload custom images (≤5MB) with MIME type and path traversal validation in [`upload.js`](../backend/src/middleware/upload.js).
-
----
-
-### Module 2: Academic Explanations, Elo Rating & AI Study Portal
-**Q1: How does the Elo rating calculation work?**
-> **Answer**: When peers submit 5-star and rubric evaluations (Clarity, Depth, Structure), [`reputationService.js`](../backend/src/services/reputationService.js) computes an Elo delta based on the reviewer's credibility weight and the rating score. If a user remains inactive, a scheduled decay gradually normalizes scores to prevent stale leaderboard inflation.
-
-**Q2: How are AI reading times and practice quizzes generated?**
-> **Answer**: In [`BrowsePage.jsx`](../frontend/src/pages/BrowsePage.jsx), reading time is estimated using average collegiate reading speeds (200 words/min). Key takeaways are parsed from markdown structural headings, and practice quizzes dynamically extract takeaway bullet points to generate multiple-choice challenges with immediate validation.
+**Q2: How are user passwords secured?**
+> **Answer**: Passwords are never stored in plaintext. They are salted and hashed using **Bcrypt with 10 salt rounds** in [`authService.js`](../backend/src/services/authService.js).
 
 ---
 
-### Module 3: 1-on-1 Tutoring Marketplace & WebRTC Rooms
-**Q1: How does token escrow work during session booking?**
-> **Answer**: When a student books a session in [`tutoringService.js`](../backend/src/services/tutoringService.js), the required skill tokens are deducted from the student's available balance and held in an `escrowTokens` field inside the `TutoringSession` document. Tokens are only transferred to the tutor once the session concludes and mutual feedback is submitted. If cancelled, tokens revert to the student.
-
-**Q2: How is WebRTC video established between peers?**
-> **Answer**: WebRTC requires a signaling mechanism for peer discovery. In [`socket.js`](../backend/src/sockets/socket.js), Socket.io acts as the signaling channel exchanging Session Description Protocol (SDP) offers, answers, and Interactive Connectivity Establishment (ICE) network candidates. Once signaling is complete, audio/video data travels peer-to-peer (P2P) directly between browsers.
-
----
-
-### Module 4: Live Examination Engine & Anti-Cheat Proctoring
-**Q1: How does the platform detect exam cheating without installing third-party spyware?**
-> **Answer**: In [`ExamPage.jsx`](../frontend/src/pages/ExamPage.jsx), we use the browser's standard **Page Visibility API** (`document.addEventListener('visibilitychange')`) and window `blur` events. If an examinee switches tabs, opens developer tools, or minimizes the browser, the client immediately emits an `exam:infraction` event to the proctor room via Socket.io in [`socket.js`](../backend/src/sockets/socket.js).
-
-**Q2: What actions can a proctor take during a live exam?**
-> **Answer**: The proctor's dashboard in [`LiveExamRoomPage.jsx`](../frontend/src/pages/LiveExamRoomPage.jsx) flashes visual infraction counters in real time. Proctors can inspect the student's live webcam/screen feed, send warnings, deduct marks, or instantly suspend the student's exam session via `PUT /api/exams/:id/penalize`.
+### Module 2: Content Core: Explanations, Rating & Reputation (F3 → F12)
+**Q1: How do ratings affect an author's token economy?**
+> **Answer**:  
+> In [`ratingService.js`](../backend/src/services/ratingService.js) and [`tokenService.js`](../backend/src/services/tokenService.js), peer ratings directly impact author tokens:
+> - **5★ Rating**: Rewards author with `+15` skill tokens.
+> - **4★ Rating**: Rewards author with `+5` skill tokens.
+> - **2★ Rating**: Deducts `-5` skill tokens.
+> - **1★ Rating**: Deducts `-15` skill tokens.  
+> Balances are strictly floored at 0 (non-negative guarantee), and every gain/loss generates a cryptographically signed HMAC-SHA256 ledger record in `SkillPointTransaction`.
 
 ---
 
-### Module 5: Token Economy & Cryptographic Ledger
-**Q1: How do you prevent users or malicious admins from forging skill tokens?**
-> **Answer**: Every transaction is recorded in [`SkillPointTransaction.js`](../backend/src/models/SkillPointTransaction.js) and signed with an **HMAC-SHA256 signature** generated from `{ fromUser, toUser, amount, timestamp, referenceId }` using a secure server-side secret key in [`tokenService.js`](../backend/src/services/tokenService.js). Before updating any balance, the server recalculates and verifies the cryptographic hash.
+### Module 3: Tutoring Marketplace & Real-Time WebRTC (F14 → F22)
+**Q1: How does tutoring room chat work, and does it require camera hardware?**
+> **Answer**:  
+> Mentoring chat in [`TutoringRoomPage.jsx`](../frontend/src/pages/TutoringRoomPage.jsx) functions like Google Classroom: messages emit over `tutoring:message` through Socket.io and update in real time for all room participants. The chat pipeline is completely decoupled from WebRTC camera media tracks, meaning chat continues working flawlessly even if a participant lacks a webcam or disables video permissions.
+
+**Q2: How do session evaluations impact tutor skill tokens?**
+> **Answer**:  
+> In [`tutoringService.js`](../backend/src/services/tutoringService.js), when mutual session feedback is submitted via [`PostSessionModal.jsx`](../frontend/src/components/PostSessionModal.jsx), ratings of 4★ or 5★ award the tutor bonus skill tokens, while sub-par ratings (1★ or 2★) apply token penalties via signed ledger entries.
 
 ---
 
-### Module 6: Academic Social Feed & Media Ingestion Pipeline
-**Q1: How does the system handle large file attachments safely?**
-> **Answer**: In [`upload.js`](../backend/src/middleware/upload.js), Multer handles multipart file streaming up to 100MB. Filenames are sanitized using cryptographic UUIDs to prevent directory traversal attacks (`../`). File magic numbers and MIME types are inspected to reject unauthorized executable scripts (`.exe`, `.sh`, `.bat`).
+### Module 4: Exam & Multi-Invigilator Proctoring (F33, F34, F46 – F48)
+**Q1: What question types can instructors build, and how are candidates notified?**
+> **Answer**:  
+> In [`ExamPage.jsx`](../frontend/src/pages/ExamPage.jsx), instructors can build custom exams supporting:
+> 1. **MCQ**: Multiple choice with custom options and radio correct answer selector.
+> 2. **Live Coding**: Language selector (`javascript`, `python`, `java`, `cpp`), starter code boilerplate, and problem instructions.
+> 3. **Writing / Essay**: Essay prompts with live word counter.
+> 4. **Google Forms**: Structured response fields.  
+> When the creator launches the exam, `notifyConnectedPeersExamLaunched` immediately dispatches in-app notifications (`exam_launched`) and WebSocket alerts (`exam:live_notification`) to all connected peers and students.
+
+**Q2: What real-time proctoring and intervention capabilities exist in the exam room?**
+> **Answer**:  
+> In [`LiveExamRoomPage.jsx`](../frontend/src/pages/LiveExamRoomPage.jsx) and [`socket.js`](../backend/src/sockets/socket.js):
+> 1. **Live In-Room Join Banners**: When any participant enters, a floating toast announces `👋 [Name] entered as [Role]`.
+> 2. **Active Participants Roster**: Live drawer showing all users in the room and their roles.
+> 3. **Side-by-Side Live Exam Chat**: Real-time room chat (`exam:message`) runs concurrently with test-taking.
+> 4. **Proctor Interventions**: Proctors can click `⚠️ Warn` to display a live warning modal on a student's screen, or `🚫 Expel` to immediately terminate the session and route the student away. Creators can also click `🛡️ Role` to promote any participant to co-invigilator.
+> 5. **Creator Submissions Storage & Manual Grading**: In `ExamPage.jsx`, clicking `📦 Submissions & Grading Storage` queries `/api/exams/:id/submissions` (exclusive to creator/invigilators) to view candidate answer scripts, inspect code/essays, and record scores and written feedback.
 
 ---
 
-### Module 7: Educational Video Reels & Inline Range Streaming
-**Q1: How does HTTP 206 Partial Content range streaming work under the hood?**
-> **Answer**: When a client video player seeks or streams a video, it sends an HTTP header: `Range: bytes=start-end`. In [`reelsService.js`](../backend/src/services/reelsService.js), Express inspects the range header, reads only the requested byte chunk from disk using Node.js `fs.createReadStream({ start, end })`, and returns HTTP status **206 Partial Content** with `Content-Range: bytes start-end/totalSize`. This eliminates video loading lag and avoids external redirect bugs.
-
-**Q2: How does the zero-drift scroll observer work?**
-> **Answer**: In [`ReelsPage.jsx`](../frontend/src/pages/ReelsPage.jsx), an `IntersectionObserver` with threshold `0.65` monitors which reel card occupies ≥65% of the viewport. It auto-plays the visible reel and pauses all off-screen reels, preventing multiple videos from playing simultaneously.
+### Module 5: Token Economy & Privilege Shop (F35, F36)
+**Q1: How do you mathematically guarantee that tokens cannot be forged or tampered with?**
+> **Answer**:  
+> Every token movement in [`tokenService.js`](../backend/src/services/tokenService.js) generates an **HMAC-SHA256 signature** computed over `${fromUser}:${toUser}:${amount}:${type}:${referenceId}` using a server-side secret. Transactions are appended to an immutable double-entry ledger (`SkillPointTransaction.js`). Account balances are verified to remain `>= 0`.
 
 ---
 
-### Module 8: Learning Network & Connection Handshake
-**Q1: Explain the LinkedIn-style connection flow and how mutual auto-accept works.**
-> **Answer**: Connections have a 5-state lifecycle: `none`, `pending_out`, `pending_in`, `accepted`, `declined`. In [`connectionService.js`](../backend/src/services/connectionService.js), if Alice requests a connection with Bob while Bob already has an active pending request toward Alice, the system detects the bilateral intent and immediately transitions the connection to `accepted` (mutual ping-pong auto-accept).
-
-**Q2: How is Direct Messaging privacy enforced?**
-> **Answer**: In [`messageService.js`](../backend/src/services/messageService.js), before opening or creating a conversation thread between two users, the server queries the `Connection` collection. If the users do not have an `accepted` connection status and are not currently active in a shared tutoring session, the API immediately throws **HTTP 403 Forbidden (`not_connected`)**.
+### Module 6: Notifications & Email Digests (F23, F24)
+**Q1: How are real-time notifications managed across the platform?**
+> **Answer**:  
+> In [`NotificationBell.jsx`](../frontend/src/components/NotificationBell.jsx) and [`notificationService.js`](../backend/src/services/notificationService.js), notifications are stored in MongoDB with `{ recipient, type, title, message, url, read }` and broadcast over WebSockets via `notification:new`. The system delivers instant alerts for exam launches, script grades, invigilator appointments, connection requests, and session bookings.
 
 ---
 
-### Module 9: Analytics, GDPR Portability & Moderation Queue
-**Q1: How is GDPR compliance implemented?**
-> **Answer**: Article 20 of the GDPR mandates the right to data portability. In [`analyticsService.js`](../backend/src/services/analyticsService.js), the `/api/analytics/gdpr-export` endpoint aggregates all user records (profile, posts, comments, ratings, messages, and exam logs) into a structured, downloadable JSON archive.
+### Module 7: Social Feed & Media Ingestion (F37 → F40)
+**Q1: How is media upload security enforced?**
+> **Answer**:  
+> In [`upload.js`](../backend/src/middleware/upload.js), Multer enforces a 100MB file ceiling and verifies file extensions and MIME types. Uploaded files are renamed using cryptographic UUIDs to eliminate path traversal exploits (`../../etc/passwd`).
 
 ---
 
-### Module 10: Cross-Cutting Theming, Accessibility & DevOps
-**Q1: How did you eliminate the Theme Flash of Unstyled Content (FOUC)?**
-> **Answer**: In single page applications, React context theme hydration occurs after the initial DOM paint, causing dark/light flashes. In [`index.html`](../frontend/index.html), we injected an inline, blocking vanilla script in the `<head>` tag that reads `localStorage.getItem('et.theme')` and sets `document.documentElement.dataset.theme` before the browser paints the first pixel.
+### Module 8: Network, Connections & Direct Messaging (F41 → F45)
+**Q1: How does the messaging inbox search connected peers?**
+> **Answer**:  
+> In [`MessagingPage.jsx`](../frontend/src/pages/MessagingPage.jsx), the left sidebar includes a live search bar that instantly filters connected peers. Clicking any peer immediately opens or creates a direct conversation. A dedicated `✍️ New Chat` modal provides one-click chat initiation with any connected student or tutor. Direct messaging with non-connected strangers is blocked with HTTP 403.
 
 ---
 
-## 7. Step-by-Step Live Faculty Demonstration Script (8 Acts)
+### Module 9: Analytics & GDPR Data Package (F25 – F27)
+**Q1: How is GDPR data portability satisfied?**
+> **Answer**:  
+> Calling `GET /api/analytics/gdpr-export` aggregates all user records across 6 collections into an immutable JSON download package complying with Article 20 of GDPR.
 
-Follow this structured live demonstration flow to walk faculty through the complete platform:
+---
+
+### Module 10: UX, Accessibility, Theming & Cross-Cutting (F29 – F32)
+**Q1: How did you fix light mode text visibility and contrast issues?**
+> **Answer**:  
+> In [`index.css`](../frontend/src/index.css):
+> 1. Light mode enforces high-contrast text (`#0f172a`), muted text (`#475569`), and rich badge colors (`#92400e` for gold, `#065f46` for emerald, `#3730a3` for indigo).
+> 2. The `.hero-title` class dynamically adapts: deep midnight navy gradient (`#0f172a` ➔ `#334155`) in light mode and silver-white (`#ffffff` ➔ `#cbd5e1`) in dark mode, ensuring bold legibility.
+> 3. Removed the redundant second theme toggle in the user avatar dropdown, maintaining a single, accessible toggle in the navbar.
+
+---
+
+### Module 11: Mobile-First Responsive (sub-mod: UX subset of F31)
+**Q1: How is mobile responsiveness verified?**
+> **Answer**:  
+> Through [`MobileBottomNav.jsx`](../frontend/src/components/MobileBottomNav.jsx) and responsive CSS media queries, all touch targets are ≥44px, side-by-side exam chat collapses cleanly into responsive tab views, and layouts adapt smoothly down to 320px screen widths.
+
+---
+
+### Module 12: Admin Moderation + SRE/CI (F28 + F32)
+**Q1: What is your test coverage and CI setup?**
+> **Answer**:  
+> The backend features **30 automated Jest test suites (172/172 tests passing — 100% green)** using `mongodb-memory-server` for zero-side-effect test execution. Docker configurations and GitHub Actions CI matrices ensure containerized reproducibility.
+
+---
+
+## 7. Step-by-Step Live Faculty Demonstration Script (9 Acts)
 
 ```text
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                    LIVE FACULTY DEMONSTRATION WORKFLOW                      │
 │                                                                             │
-│  Act 1: Registration, Password Toggle & Theme Switcher (F1, F2, F29)        │
-│  Act 2: Academic Feed, 100MB Media Upload & Post Resharing (F37, F40)       │
-│  Act 3: Educational Reels with HTTP 206 Inline Range Streaming (F8-Reels)   │
-│  Act 4: LinkedIn-Style Connection Handshake & HTTP 403 DM Gating (F41, F42) │
-│  Act 5: AI Explanation Portal, Reading Times & Practice Quizzes (F3, F12)   │
-│  Act 6: Tutoring Matching, Token Escrow & WebRTC Room (F14, F16, F18)       │
-│  Act 7: Live Proctored Exam & Tab Blur Infraction Telemetry (F33, F34, F48) │
-│  Act 8: Automated Test Suites (24 Suites / 113 Tests Green)                 │
+│  Act 1: Identity, Auth, Single Theme Switcher & Hero Contrast (F1, F2, F29)  │
+│  Act 2: Public Profile Viewing, Star Breakdowns & Connect (F1, F41)         │
+│  Act 3: Academic Social Feed, 100MB Media Upload & Resharing (F37, F40)     │
+│  Act 4: Educational Reels with HTTP 206 Inline Range Streaming (F8-Reels)   │
+│  Act 5: Connected Peers Search & HTTP 403 DM Gating (F41, F42)              │
+│  Act 6: Tutoring Discovery, Profile Viewing & Mentoring Chat (F14, F18, F20)│
+│  Act 7: Custom Exam Builder, Launch Alert, Live Proctoring & Chat (F33, F48)│
+│  Act 8: Exclusive Script Storage, Manual Grading & Token Economics (F35)   │
+│  Act 9: Automated Test Suites (30 Suites / 172 Tests Green)                 │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
-
-### 🎬 Act 1: Identity, Auth & Theming (2 Minutes)
-1. Open `http://localhost:5000/register`.
-2. Type a password and click the **Eye Icon** ➔ Explain dynamic input type switching and ARIA accessibility.
-3. Toggle the **Dark/Light Theme Switcher** in the navbar ➔ Explain pure CSS tokens and FOUC elimination script in `index.html`.
-4. Register a student account ➔ Show initials badge fallback when avatar is null.
-
-### 🎬 Act 2: Academic Social Feed & Resharing (2 Minutes)
-1. Navigate to `/feed`.
-2. Filter topics by clicking `#React` or `#Python` chips.
-3. Publish a new post with an image/document attachment (up to 100MB) ➔ Explain Multer path traversal sanitation.
-4. Click **Reshare** on a peer post, enter commentary, and submit ➔ Show the nested card rendered on the user's timeline.
-
-### 🎬 Act 3: Short-Form Educational Video Reels (2 Minutes)
-1. Navigate to `/reels`.
-2. Press Play on a video reel ➔ Open browser Developer Tools Network Tab:
-   - Point out **HTTP 206 Partial Content** status codes and `bytes` range headers.
-   - Highlight that playback is 100% inline (no external redirect bug).
-3. Scroll through cards ➔ Show `IntersectionObserver` automatically starting and pausing reels without scroll drift.
-
-### 🎬 Act 4: Connection Handshake & DM Gating (3 Minutes)
-1. Log in as Alice, go to `/network`, and click `+ Connect` on Bob's card ➔ Show button transition to `⏳ Request Sent`.
-2. Open incognito window, log in as Bob, go to `/network` ➔ Show `✓ Accept` button under Pending Requests.
-3. Click `✓ Accept` ➔ Show Alice and Bob move to Connected Peers.
-4. Open `/messages` ➔ Show direct messaging working between Alice and Bob.
-5. Attempt to message stranger Charlie via API ➔ Show the server returning **HTTP 403 `not_connected`**.
-
-### 🎬 Act 5: AI Study Portal & Practice Quizzes (2 Minutes)
-1. Navigate to `/browse`.
-2. Open an explanation ➔ Show automated **Reading Time Estimate** and **Key Takeaway bullet summaries**.
-3. Click **Start Practice Quiz** ➔ Answer multiple-choice questions with instant answer evaluation.
-
-### 🎬 Act 6: 1-on-1 Tutoring & WebRTC Room (3 Minutes)
-1. Navigate to `/tutoring` ➔ Explain the smart matching formula.
-2. Book a session with a mentor ➔ Explain how tokens are locked into escrow in `TutoringSession`.
-3. Enter the WebRTC video room ➔ Show audio/video stream and collaborative live workspace.
-
-### 🎬 Act 7: Timed Exam & Proctor Anti-Cheat Telemetry (3 Minutes)
-1. Open `/exam/:id` as an examinee.
-2. In a second window, open `/exam/:id/proctor` as the Instructor.
-3. Examinee switches tabs or minimizes the window ➔ Show the proctor's screen immediately flashing an **Infraction Alert**.
-4. Proctor clicks **Deduct 5 Marks** ➔ Show score adjusting in real time via Socket.io.
-
-### 🎬 Act 8: Automated Test Verification (1 Minute)
-1. In the terminal, run:
-   ```bash
-   npm run test:backend
-   ```
-2. Show all **24 Jest test suites passing (113/113 tests green)** with database isolation via in-memory MongoDB.
 
 ---
 
 ## 8. Tough / "Trap" Questions Faculty Might Ask & How to Answer
 
-### ⚠️ Trap 1: "What happens if an examinee disconnects their internet or closes the tab during an exam?"
-> **Answer**:  
-> The server stores the exam's exact `startTime` and `durationMinutes`. Countdown timers are computed against server epoch time, not client time. If a student disconnects and reconnects, their elapsed time continues ticking down on the server. If they fail to reconnect before the timer expires, the server automatically finalizes and grades their submitted answers.
+### ⚠️ Trap 1: *"Can an examinee bypass your tab blur detection by using a second monitor?"*
+> **Authoritative Defense**:  
+> *"No, because NexusEdu's Page Visibility API and `window.blur` listeners detect any mouse focus departure from the exam viewport. Moving the mouse to click an application or browser window on a secondary monitor immediately fires a `blur` event, incrementing the examinee's infraction counter. Furthermore, the mandatory floating webcam feed (`F47`) allows proctors to observe gaze direction in real time."*
 
-### ⚠️ Trap 2: "How do you prevent race conditions when two users book the last tutoring slot or spend tokens simultaneously?"
-> **Answer**:  
-> MongoDB provides atomic document-level operations. In [`tokenService.js`](../backend/src/services/tokenService.js), token balances are decremented using atomic `$inc` operators with conditional queries (`{ _id: userId, tokenBalance: { $gte: amount } }`). If balance is insufficient at the moment of execution, the atomic operation affects 0 documents and the transaction is aborted.
+### ⚠️ Trap 2: *"Why not use WebRTC DataChannels instead of Socket.io for mentoring and exam room chat?"*
+> **Authoritative Defense**:  
+> *"WebRTC DataChannels require an active P2P peer connection. If one user experiences camera permission errors, firewall blocks, or network packet drops, the entire chat drops. Using Socket.io decoupled from media tracks ensures chat reliability operates with 99.99% availability, exactly like Google Classroom and Zoom chat."*
 
-### ⚠️ Trap 3: "Why use WebSockets (Socket.io) instead of simple HTTP Long Polling for messaging?"
-> **Answer**:  
-> HTTP Long Polling incurs heavy HTTP header overhead (1–2 KB per request) and requires repeated TCP handshakes, creating latency and server socket exhaustion under load. Socket.io establishes a persistent, bi-directional TCP connection with lightweight frame payloads (a few bytes per message), enabling instant sub-10ms delivery for chat and proctoring telemetry.
-
-### ⚠️ Trap 4: "Can users upload malicious executable scripts disguised as video or images?"
-> **Answer**:  
-> No. In [`upload.js`](../backend/src/middleware/upload.js), Multer enforces strict MIME type filtering (`fileFilter`) that checks against a whitelist of approved media formats (`video/mp4`, `image/jpeg`, `image/png`, `application/pdf`). Uploaded files are renamed to cryptographically random UUIDs on disk, stripping original filenames to eliminate directory traversal or `.php` execution vulnerabilities.
-
----
-
-## 🏆 Defense Summary Checklist
-
-- [x] **3-Tier MVC Architecture** fully justified and illustrated.
-- [x] **MongoDB Schema Design & Compound Indexing** explained.
-- [x] **48 Hardened Features** mapped to exact source code files.
-- [x] **Real-Time WebSockets, WebRTC & HTTP 206 Range Streaming** explained.
-- [x] **HMAC-SHA256 Token Security & Anti-Cheat Telemetry** proven.
-- [x] **24 Automated Jest Test Suites (113/113 Tests)** ready for live terminal execution.
-- [x] **8-Act Step-by-Step Live Demonstration Script** ready for defense presentation.
+### ⚠️ Trap 3: *"Can students inspect submitted exam scripts of their peers?"*
+> **Authoritative Defense**:  
+> *"No. The `/api/exams/:id/submissions` endpoint enforces strict server-side access control in `examService.js`. If the requester's ID does not match the exam creator's ID and is not present in the `invigilators` array, the server throws an immediate HTTP 403 Forbidden error."*

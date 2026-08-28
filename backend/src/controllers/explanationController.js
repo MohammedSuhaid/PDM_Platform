@@ -2,6 +2,10 @@ import * as explanationService from '../services/explanationService.js';
 
 export const create = async (req, res, next) => {
   try {
+    const { title, content } = req.body;
+    if (!title || !title.trim() || !content || !content.trim()) {
+      return res.status(400).json({ message: 'Title and content are required' });
+    }
     const explanation = await explanationService.createExplanation(req.user._id, req.body);
     res.status(201).json(explanation);
   } catch (error) {
@@ -11,7 +15,7 @@ export const create = async (req, res, next) => {
 
 export const getAll = async (req, res, next) => {
   try {
-    const result = await explanationService.getExplanations(req.query);
+    const result = await explanationService.getExplanations(req.query, req.user?._id);
     res.json(result);
   } catch (error) {
     next(error);

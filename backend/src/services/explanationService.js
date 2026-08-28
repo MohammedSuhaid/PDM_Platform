@@ -15,7 +15,8 @@ export const createExplanation = async (userId, data) => {
   return await explanation.populate('author', 'name avatar reputation');
 };
 
-export const getExplanations = async ({ search, tag, sort = 'recent', page = 1, limit = 10 }) => {
+export const getExplanations = async (queryParams = {}, userId = null) => {
+  const { search, tag, sort = 'recent', page = 1, limit = 10 } = queryParams || {};
   const query = { isApproved: true };
 
   if (search) {
@@ -34,14 +35,36 @@ export const getExplanations = async ({ search, tag, sort = 'recent', page = 1, 
   if (sort === 'views') sortOption = { views: -1 };
 
   const total = await Explanation.countDocuments(query);
-  const explanations = await Explanation.find(query)
+  const rawExplanations = await Explanation.find(query)
     .populate('author', 'name avatar reputation')
     .sort(sortOption)
     .skip((page - 1) * limit)
-    .limit(limit);
+    .limit(limit)
+    .lean();
+
+  let finalExplanations = rawExplanations;
+  if (userId && rawExplanations.length > 0) {
+    const Rating = (await import('../models/Rating.js')).default;
+    const explanationIds = rawExplanations.map(e => e._id);
+    const userRatings = await Rating.find({ explanation: { $in: explanationIds }, user: userId }).lean();
+    const ratingMap = new Map(userRatings.map(r => [r.explanation.toString(), r]));
+
+    finalExplanations = rawExplanations.map(exp => {
+      const userRating = ratingMap.get(exp._id.toString());
+      return {
+        ...exp,
+        isReviewed: Boolean(userRating),
+        userReview: userRating ? {
+          overallScore: userRating.overallScore,
+          rubricScores: userRating.rubricScores,
+          feedback: userRating.feedback
+        } : null
+      };
+    });
+  }
 
   return {
-    explanations,
+    explanations: finalExplanations,
     pagination: {
       total,
       page: Number(page),

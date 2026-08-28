@@ -15,5 +15,8 @@
     "build": "npm --prefix frontend run build",
     "seed": "npm --prefix backend run seed",
     "ingest": "npm --prefix backend run ingest"
+  },
+  "devDependencies": {
+    "playwright": "^1.62.1"
   }
 }

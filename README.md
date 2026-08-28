@@ -3,8 +3,8 @@
 <div align="center">
 
 ![Build Status](https://img.shields.io/badge/build-passing-brightgreen?style=for-the-badge&logo=github-actions)
-![Jest Tests](https://img.shields.io/badge/jest%20tests-113%2F113%20passed%20(100%25)-success?style=for-the-badge&logo=jest)
-![Coverage](https://img.shields.io/badge/coverage-24%2F24%20suites%20green-blue?style=for-the-badge)
+![Jest Tests](https://img.shields.io/badge/jest%20tests-172%2F172%20passed%20(100%25)-success?style=for-the-badge&logo=jest)
+![Coverage](https://img.shields.io/badge/coverage-30%2F30%20suites%20green-blue?style=for-the-badge)
 ![Node Version](https://img.shields.io/badge/node.js-%3E%3D18.0.0-339933?style=for-the-badge&logo=node.js)
 ![React Version](https://img.shields.io/badge/react-18.2.0-61DAFB?style=for-the-badge&logo=react)
 ![MongoDB](https://img.shields.io/badge/mongodb-6.0%2B-47A248?style=for-the-badge&logo=mongodb)

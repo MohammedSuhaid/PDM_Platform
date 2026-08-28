@@ -13,7 +13,12 @@ let token;
 let userObj;
 
 beforeAll(async () => {
-  mongoServer = await MongoMemoryServer.create();
+  try {
+    mongoServer = await MongoMemoryServer.create();
+  } catch (e) {
+    await new Promise(r => setTimeout(r, 500));
+    mongoServer = await MongoMemoryServer.create();
+  }
   await mongoose.connect(mongoServer.getUri());
 
   const auth = await authService.registerUser({
@@ -27,7 +32,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await mongoose.disconnect();
-  await mongoServer.stop();
+  if (mongoServer) await mongoServer.stop();
 });
 
 describe('Phase 6 Backend Tests: B1 through B9 Avatar & Header Suite', () => {

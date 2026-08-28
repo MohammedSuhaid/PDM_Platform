@@ -1,0 +1,179 @@
+{
+  "timestamp": "2026-08-27T15:05:48.094Z",
+  "totalAssertions": 43,
+  "passedAssertions": 43,
+  "auditLog": [
+    {
+      "description": "Student Alice registered (HTTP 201)",
+      "passed": true
+    },
+    {
+      "description": "Alice user document persisted in MongoDB User collection",
+      "passed": true
+    },
+    {
+      "description": "Alice password encrypted with bcrypt hash ($2a/$2b)",
+      "passed": true
+    },
+    {
+      "description": "Alice tokenBalance initialized to 100 tokens",
+      "passed": true
+    },
+    {
+      "description": "Tutor Bob registered (HTTP 201)",
+      "passed": true
+    },
+    {
+      "description": "Bob profile update (HTTP 200)",
+      "passed": true
+    },
+    {
+      "description": "Bob bio updated in MongoDB",
+      "passed": true
+    },
+    {
+      "description": "Bob skillsTeach includes Algorithms in MongoDB",
+      "passed": true
+    },
+    {
+      "description": "Alice sent connection request to Bob (HTTP 201)",
+      "passed": true
+    },
+    {
+      "description": "Connection persisted with status pending",
+      "passed": true
+    },
+    {
+      "description": "Bob accepted connection via /api/connections/:id/respond (HTTP 200)",
+      "passed": true
+    },
+    {
+      "description": "Connection status mutated to accepted in MongoDB",
+      "passed": true
+    },
+    {
+      "description": "Bob published explanation (HTTP 201)",
+      "passed": true
+    },
+    {
+      "description": "Explanation persisted in MongoDB",
+      "passed": true
+    },
+    {
+      "description": "Alice rated explanation via multi-criteria rubric (HTTP 200)",
+      "passed": true
+    },
+    {
+      "description": "Explanation averageRating updated to 5.0 in MongoDB",
+      "passed": true
+    },
+    {
+      "description": "Alice bookmarked explanation (HTTP 200)",
+      "passed": true
+    },
+    {
+      "description": "Bookmark record persisted in MongoDB Bookmark collection",
+      "passed": true
+    },
+    {
+      "description": "Alice booked 1-on-1 tutoring session with Bob (HTTP 201)",
+      "passed": true
+    },
+    {
+      "description": "TutoringSession persisted with status pending",
+      "passed": true
+    },
+    {
+      "description": "Bob marked session completed (HTTP 200)",
+      "passed": true
+    },
+    {
+      "description": "Session status mutated to completed in MongoDB",
+      "passed": true
+    },
+    {
+      "description": "20 Skill Points recorded on session",
+      "passed": true
+    },
+    {
+      "description": "Alice tokenBalance deducted by 20 tokens (100 -> 80)",
+      "passed": true
+    },
+    {
+      "description": "Bob tokenBalance credited by 20 tokens (100 -> 120)",
+      "passed": true
+    },
+    {
+      "description": "SkillPointTransaction ledger record created in MongoDB",
+      "passed": true
+    },
+    {
+      "description": "HMAC-SHA256 cryptographic signature verified on transaction ledger",
+      "passed": true
+    },
+    {
+      "description": "Bob published micro-learning post (HTTP 201)",
+      "passed": true
+    },
+    {
+      "description": "Alice liked Bob post (HTTP 200)",
+      "passed": true
+    },
+    {
+      "description": "Alice user ID persisted in Post.likes array in MongoDB",
+      "passed": true
+    },
+    {
+      "description": "Alice commented on post (HTTP 200)",
+      "passed": true
+    },
+    {
+      "description": "Comment persisted in Post.comments in MongoDB",
+      "passed": true
+    },
+    {
+      "description": "Alice reshared post with commentary (HTTP 201)",
+      "passed": true
+    },
+    {
+      "description": "Bob created exam (HTTP 201)",
+      "passed": true
+    },
+    {
+      "description": "Alice tab-blur infraction recorded (HTTP 200)",
+      "passed": true
+    },
+    {
+      "description": "Infraction count 1 persisted on examinee record in MongoDB",
+      "passed": true
+    },
+    {
+      "description": "Alice submitted exam with dictionary answers (HTTP 200)",
+      "passed": true
+    },
+    {
+      "description": "Examinee automatically scored 15 points in examService",
+      "passed": true
+    },
+    {
+      "description": "Empty register payload rejected with 400 Bad Request",
+      "passed": true
+    },
+    {
+      "description": "Empty explanation payload rejected with 400 Bad Request",
+      "passed": true
+    },
+    {
+      "description": "Empty post payload rejected with 400 Bad Request",
+      "passed": true
+    },
+    {
+      "description": "Unauthenticated /api/auth/me strictly rejected with 401 Unauthorized",
+      "passed": true
+    },
+    {
+      "description": "Student unauthorized role escalation to /api/admin rejected with 403 Forbidden",
+      "passed": true
+    }
+  ]
+}

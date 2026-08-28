@@ -13,17 +13,19 @@
 1. [Executive Overview & Core Platform Vision](#1-executive-overview--core-platform-vision)
 2. [3-Tier System Architecture & Core Frameworks](#2-3-tier-system-architecture--core-frameworks)
 3. [Technology Stack & Package Registry](#3-technology-stack--package-registry)
-4. [Deep-Dive Module Breakdown (All 10 Modules & 48 Features)](#4-deep-dive-module-breakdown-all-10-modules--48-features)
-   - [Module 1: Authentication & User Profile Management](#module-1-authentication--user-profile-management)
-   - [Module 2: Academic Explanations & AI Study Portal](#module-2-academic-explanations--ai-study-portal)
-   - [Module 3: 1-on-1 Tutoring Marketplace & WebRTC Rooms](#module-3-1-on-1-tutoring-marketplace--webrtc-rooms)
-   - [Module 4: Live Examination & Anti-Cheat Proctoring](#module-4-live-examination--anti-cheat-proctoring)
-   - [Module 5: Token Economy & Privilege Shop](#module-5-token-economy--privilege-shop)
-   - [Module 6: Academic Social Feed & Media Ingestion](#module-6-academic-social-feed--media-ingestion)
-   - [Module 7: Educational Video Reels & Inline Range Streaming](#module-7-educational-video-reels--inline-range-streaming)
-   - [Module 8: Learning Network & Connection Handshake](#module-8-learning-network--connection-handshake)
-   - [Module 9: Analytics, GDPR Compliance & Content Moderation](#module-9-analytics-gdpr-compliance--content-moderation)
-   - [Module 10: Cross-Cutting UX, Theming & Accessibility](#module-10-cross-cutting-ux-theming--accessibility)
+4. [Deep-Dive Module Breakdown (All 12 Modules & 48 Features)](#4-deep-dive-module-breakdown-all-12-modules--48-features)
+   - [Module 1: Authentication & User Profile Management (F1, F2, F13)](#module-1-authentication--user-profile-management)
+   - [Module 2: Content Core: Explanations, Rating & Reputation (F3 → F12)](#module-2-content-core-explanations-rating--reputation)
+   - [Module 3: Tutoring Marketplace & Real-Time WebRTC (F14 → F22)](#module-3-tutoring-marketplace--real-time-webrtc)
+   - [Module 4: Exam & Multi-Invigilator Proctoring (F33, F34, F46 – F48)](#module-4-exam--multi-invigilator-proctoring)
+   - [Module 5: Token Economy & Privilege Shop (F35, F36)](#module-5-token-economy--privilege-shop)
+   - [Module 6: Notifications & Email Digests (F23, F24)](#module-6-notifications--email-digests)
+   - [Module 7: Social Feed & Media Ingestion (F37 → F40)](#module-7-social-feed--media-ingestion)
+   - [Module 8: Network, Connections & Direct Messaging (F41 → F45)](#module-8-network-connections--direct-messaging)
+   - [Module 9: Analytics & GDPR Data Package (F25 – F27)](#module-9-analytics--gdpr-data-package)
+   - [Module 10: UX, Accessibility, Theming & Cross-Cutting (F29 – F32)](#module-10-ux-accessibility-theming--cross-cutting)
+   - [Module 11: Mobile-First Responsive (sub-mod: UX subset of F31)](#module-11-mobile-first-responsive)
+   - [Module 12: Admin Moderation + SRE/CI (F28 + F32)](#module-12-admin-moderation--sreci)
 5. [Life of a Request: End-to-End System Workflows](#5-life-of-a-request-end-to-end-system-workflows)
 6. [Key Engineering Challenges & Forensic Bug Remediation](#6-key-engineering-challenges--forensic-bug-remediation)
 7. [Viva, Evaluation & Academic Defense FAQ](#7-viva-evaluation--academic-defense-faq)
@@ -131,14 +133,18 @@ NexusEdu is architected as a **3-Tier Distributed Web Application**:
 
 ---
 
-## 4. Deep-Dive Module Breakdown (All 10 Modules & 48 Features)
+## 4. Deep-Dive Module Breakdown (All 12 Modules & 48 Features)
 
 ---
 
-### Module 1: Authentication & User Profile Management
-- **Key Concepts**: User entity lifecycle, bcrypt password security, JWT stateless session authentication, profile customization, and initials fallback logic.
+### Module 1: Authentication & User Profile Management (F1, F2, F13)
+- **Key Concepts**: User entity lifecycle, bcrypt password security, JWT stateless session authentication, profile customization, public profile viewing, star rating breakdown, and initials fallback logic.
 - **Features Included**:
-  - **F1 (Profile Bio, Avatar & Availability)**: Users configure personal bios, teach skills (`skillsTeach[]`), learn skills (`skillsLearn[]`), and weekly availability slots. Supports avatar file upload (≤5MB) with automatic fallback to first-letter initials badges if no avatar is provided.
+  - **F1 (Profile Bio, Avatar, Availability & Public Profile)**: Users configure personal bios, teach skills (`skillsTeach[]`), learn skills (`skillsLearn[]`), and weekly availability slots. Supports avatar file upload (≤5MB) with automatic fallback to first-letter initials badges if no avatar is provided.
+    - **Public Profile Viewing (`/profile/:id`)**: Any registered user can inspect another user's public profile from anywhere on the platform.
+    - **5★-to-1★ Rating Distribution**: Public profiles dynamically calculate and display star breakdown bars for completed tutoring sessions and authored explanations.
+    - **Inline Connect Action (`ConnectButton.jsx`)**: Directly send or accept connection requests while viewing profiles.
+    - **Global Discovery Search (`CommandPalette.jsx` / `GET /api/users/discovery`)**: Instant global search to find any user profile.
   - **F2 (Authentication & Password Toggle)**: Signup and login endpoints issuing Bearer JWT tokens. Password inputs feature an accessible eye icon toggle switching input types dynamically (`password` ↔ `text`) with `aria-pressed` attributes.
   - **F13 (Skill-Swap Directory)**: Directory querying users with complementary skill tags (`skillsTeach` matching user's `skillsLearn`).
 
@@ -154,63 +160,66 @@ NexusEdu is architected as a **3-Tier Distributed Web Application**:
   - Model: [`backend/src/models/User.js`](../backend/src/models/User.js)
   - Controller: [`backend/src/controllers/authController.js`](../backend/src/controllers/authController.js), [`backend/src/controllers/userController.js`](../backend/src/controllers/userController.js)
   - Middleware: [`backend/src/middleware/auth.js`](../backend/src/middleware/auth.js)
-  - Frontend: [`frontend/src/pages/AuthPages.jsx`](../frontend/src/pages/AuthPages.jsx), [`frontend/src/components/PasswordInput.jsx`](../frontend/src/components/PasswordInput.jsx), [`frontend/src/components/AvatarPicker.jsx`](../frontend/src/components/AvatarPicker.jsx)
+  - Frontend: [`frontend/src/pages/AuthPages.jsx`](../frontend/src/pages/AuthPages.jsx), [`frontend/src/pages/PublicProfilePage.jsx`](../frontend/src/pages/PublicProfilePage.jsx), [`frontend/src/components/PasswordInput.jsx`](../frontend/src/components/PasswordInput.jsx), [`frontend/src/components/AvatarPicker.jsx`](../frontend/src/components/AvatarPicker.jsx), [`frontend/src/components/ConnectButton.jsx`](../frontend/src/components/ConnectButton.jsx)
   - Test Suite: [`backend/tests/authService.test.js`](../backend/tests/authService.test.js), [`backend/tests/userService.test.js`](../backend/tests/userService.test.js)
 
 ---
 
-### Module 2: Academic Explanations & AI Study Portal
-- **Key Concepts**: Peer knowledge sharing, markdown & code snippet rendering, revision history schema, multi-criteria rubric ratings, Elo reputation engine, and AI summary/quiz generation.
+### Module 2: Content Core: Explanations, Rating & Reputation (F3 → F12)
+- **Key Concepts**: Peer knowledge sharing, markdown & code snippet rendering, revision history schema, multi-criteria rubric ratings, Elo reputation engine, token gain/loss economics, and AI summary/quiz generation.
 - **Features Included**:
   - **F3 (Explanation Creation)**: Rich markdown creation with code syntax highlighting, difficulty categorization, and topic tagging.
   - **F4 & F5 (Editing, Deletion & Version History)**: Version schema snapshots retaining previous revisions whenever edits occur.
   - **F6 (Academic Taxonomy)**: Computer Science and Engineering skill taxonomy auto-suggestions.
   - **F7 & F8 (Rubric Peer Reviews & Aggregation)**: 5-Star composite score combined with rubric sliders (Clarity, Technical Depth, Structure) recalculating overall average ratings atomically.
-  - **F9 (Elo Reputation Engine)**: Skill-specific Elo rating calculations with nightly decay adjustments.
+  - **F9 (Elo Reputation Engine & Token Rewards/Penalties)**: Skill-specific Elo updates. Explanations rated 4★/5★ grant bonus skill tokens to the author; poor reviews (1★/2★) apply token penalties (floored at non-negative 0 with HMAC-SHA256 signed audit trails).
   - **F10, F11, F12 (Search, AI Summary & Practice Quiz)**: Multi-parameter search filter, automated reading time estimation, key takeaway bullet extraction, and instant interactive multiple-choice practice quizzes.
 
 - **Core Files**:
   - Models: [`backend/src/models/Explanation.js`](../backend/src/models/Explanation.js), [`backend/src/models/Rating.js`](../backend/src/models/Rating.js), [`backend/src/models/Taxonomy.js`](../backend/src/models/Taxonomy.js)
-  - Services: [`backend/src/services/explanationService.js`](../backend/src/services/explanationService.js), [`backend/src/services/ratingService.js`](../backend/src/services/ratingService.js), [`backend/src/services/reputationService.js`](../backend/src/services/reputationService.js)
+  - Services: [`backend/src/services/explanationService.js`](../backend/src/services/explanationService.js), [`backend/src/services/ratingService.js`](../backend/src/services/ratingService.js), [`backend/src/services/reputationService.js`](../backend/src/services/reputationService.js), [`backend/src/services/tokenService.js`](../backend/src/services/tokenService.js)
   - Frontend: [`frontend/src/pages/BrowsePage.jsx`](../frontend/src/pages/BrowsePage.jsx), [`frontend/src/components/CodeBlock.jsx`](../frontend/src/components/CodeBlock.jsx)
   - Test Suite: [`backend/tests/explanationService.test.js`](../backend/tests/explanationService.test.js), [`backend/tests/ratingService.test.js`](../backend/tests/ratingService.test.js)
 
 ---
 
-### Module 3: 1-on-1 Tutoring Marketplace & WebRTC Rooms
-- **Key Concepts**: Mentor matching algorithm, skill token escrow locks, WebRTC peer signaling, collaborative workspaces, and post-session escrow transfers.
+### Module 3: Tutoring Marketplace & Real-Time WebRTC (F14 → F22)
+- **Key Concepts**: Mentor matching algorithm, tutor profile navigation, skill token escrow locks, real-time Google Classroom-style mentoring chat, collaborative workspaces, and post-session evaluations with token incentives.
 - **Features Included**:
-  - **F14 & F15 (Tutor Discovery & Smart Matching Algorithm)**: Tutor cards displaying hourly rates and Elo scores; matching score formula: `score = w1*rep(teach) + w2*rep(learn) + w3*availabilityOverlap + w4*proximity`.
+  - **F14 & F15 (Tutor Discovery, Profile Viewing & Smart Matching Algorithm)**: Tutor cards with clickable profiles and `👤 View Profile` button; cleaned discovery feed label; matching formula: `score = w1*rep(teach) + w2*rep(learn) + w3*availabilityOverlap + w4*proximity`.
   - **F16 & F17 (Session Booking, Escrow & Calendar)**: Booking appointment holds student's skill tokens in escrow; scheduled sessions populate the interactive calendar grid.
-  - **F18 & F19 (WebRTC Video Room & Collaborative Workspace)**: WebRTC audio/video peer connection via Socket.io signaling; real-time synchronized notepad for collaborative code exchange.
-  - **F20 & F21 (Post-Session Feedback & Escrow Release)**: Both parties submit evaluations; upon completion, escrowed skill points are automatically transferred to the tutor's account.
+  - **F18 & F19 (WebRTC Video Room, Live Mentoring Chat & Collaborative Workspace)**: WebRTC audio/video peer connection via Socket.io signaling; real-time in-room chat (`tutoring:message`) decoupled from camera hardware; synchronized notepad for code exchange.
+  - **F20 & F21 (Post-Session Feedback, Escrow Release & Gain/Loss Penalty Engine)**: Active session rating modal submitting mutual evaluations; 4★/5★ ratings award tutors bonus tokens, while 1★/2★ ratings deduct tokens via cryptographically signed ledger transactions.
   - **F22 (Joint Explanation Co-Authoring)**: Allows tutors and learners to jointly publish explanations referencing both authors in `coAuthors[]`.
 
 ```text
 [Learner Books Session] ──> [Tokens Locked in Escrow] ──> [Session Starts]
                                                                 │
-[WebRTC Video / Notes] <────────────────────────────────────────┘
+[WebRTC Video / Classroom Chat] <───────────────────────────────┘
          │
-[Session Concluded] ──> [Mutual Feedback Submitted] ──> [Escrow Tokens Released to Tutor]
+[Session Concluded] ──> [Mutual Feedback Submitted] ──> [Escrow Tokens Released + Rating Bonus/Penalty]
 ```
 
 - **Core Files**:
   - Model: [`backend/src/models/TutoringSession.js`](../backend/src/models/TutoringSession.js)
   - Service & Controller: [`backend/src/services/tutoringService.js`](../backend/src/services/tutoringService.js), [`backend/src/controllers/tutoringController.js`](../backend/src/controllers/tutoringController.js)
   - Sockets: [`backend/src/sockets/socket.js`](../backend/src/sockets/socket.js)
-  - Frontend: [`frontend/src/pages/TutoringPage.jsx`](../frontend/src/pages/TutoringPage.jsx), [`frontend/src/pages/CalendarPage.jsx`](../frontend/src/pages/CalendarPage.jsx), [`frontend/src/pages/LiveExamRoomPage.jsx`](../frontend/src/pages/LiveExamRoomPage.jsx)
+  - Frontend: [`frontend/src/pages/TutoringPage.jsx`](../frontend/src/pages/TutoringPage.jsx), [`frontend/src/pages/TutoringRoomPage.jsx`](../frontend/src/pages/TutoringRoomPage.jsx), [`frontend/src/pages/CalendarPage.jsx`](../frontend/src/pages/CalendarPage.jsx), [`frontend/src/components/PostSessionModal.jsx`](../frontend/src/components/PostSessionModal.jsx)
   - Test Suite: [`backend/tests/tutoringService.test.js`](../backend/tests/tutoringService.test.js), [`backend/tests/realtime.test.js`](../backend/tests/realtime.test.js)
 
 ---
 
-### Module 4: Live Examination & Anti-Cheat Proctoring
-- **Key Concepts**: Timed assessment engine, synchronized server countdown timers, Page Visibility API monitoring, real-time proctor infraction telemetry, and live disciplinary actions.
+### Module 4: Exam & Multi-Invigilator Proctoring (F33, F34, F46 – F48)
+- **Key Concepts**: Custom multi-type question authoring, real-time launch notifications, live join banners, active participant rosters, anti-cheat Page Visibility telemetry, side-by-side live proctoring chat, warning/expulsion/invigilation delegation, and private creator script storage with manual grading.
 - **Features Included**:
-  - **F33 (Timed Virtual Exam Engine)**: Supervisor exam builder with automated grading and auto-submit on countdown expiry.
-  - **F34 (Anti-Cheat Tab Blur Telemetry)**: Client `visibilitychange` and `blur` event listeners detecting tab switching, window minimization, or camera loss, emitting real-time infraction events to the proctor room.
-  - **F46 (Multi-Invigilator Proctor Assignment)**: Multiple invigilators can join a single live exam room simultaneously.
-  - **F47 (Live Screen-Share & Webcam Grid)**: Multi-camera grid allowing proctors to inspect active examinee video and screen feeds.
-  - **F48 (Real-Time Infraction Alerting & Live Penalties)**: Proctor dashboard flashes visual infraction alerts with buttons to deduct marks or suspend students in real time.
+  - **F33 (Customized Question Builder & Peer Launch Alerts)**: Creators build exams with **MCQ**, **Live Coding**, **Writing/Essay**, and **Google Forms** questions; launching dispatches real-time in-app notifications (`exam_launched`) and WebSocket alerts to connected peers.
+  - **F34 (Anti-Cheat Tab Blur Telemetry)**: Client `visibilitychange` and `blur` listeners detect tab switches and window minimization, emitting real-time infraction events to the proctor room (auto-flagging at 3 infractions).
+  - **F46 (Multi-Invigilator Proctor Assignment & Role Promotion)**: Multiple invigilators oversee rooms; creators can promote participants to co-invigilators in real time.
+  - **F47 (Live Webcam & Multi-User Room Join Banners)**: In-room floating banners announce entering participants (`exam:user_joined`) with a live active participant drawer.
+  - **F48 (Side-by-Side Live Chat, Proctor Actions & Exclusive Script Storage)**:
+    - Integrated side-by-side room chat (`exam:message`) runs concurrently with test-taking.
+    - Invigilators can dispatch live warning dialogs (`exam:warn_user`) or expel candidates (`exam:expel_user`), terminating sessions immediately.
+    - Private script storage (`/api/exams/:id/submissions`) allows creators to view submitted answers (MCQ, code, essay), enter scores, and submit instructor feedback.
 
 - **Core Files**:
   - Model: [`backend/src/models/Exam.js`](../backend/src/models/Exam.js)
@@ -221,10 +230,10 @@ NexusEdu is architected as a **3-Tier Distributed Web Application**:
 
 ---
 
-### Module 5: Token Economy & Privilege Shop
-- **Key Concepts**: Double-entry ledger accounting, HMAC-SHA256 cryptographic signatures, immutable audit logs, and privilege shop redemptions.
+### Module 5: Token Economy & Privilege Shop (F35, F36)
+- **Key Concepts**: Double-entry ledger accounting, HMAC-SHA256 cryptographic signatures, non-negative balance protection, automated rating rewards/penalties, and privilege shop redemptions.
 - **Features Included**:
-  - **F35 (Cryptographic Token Transaction Ledger)**: Every skill token transfer or purchase generates an HMAC-SHA256 signature calculated from `{ fromUser, toUser, amount, timestamp, secret }`, ensuring zero unauthorized database balance tampering.
+  - **F35 (Cryptographic Token Transaction Ledger)**: Every skill token transfer, session reward, or penalty generates an HMAC-SHA256 signature calculated from `{ fromUser, toUser, amount, timestamp, secret }`, ensuring zero unauthorized database tampering.
   - **F36 (Privilege Shop & Verified Badges)**: Users spend tokens on cosmetic profile borders, verified tutor badges, and priority explanation spotlighting.
 
 - **Core Files**:
@@ -235,7 +244,21 @@ NexusEdu is architected as a **3-Tier Distributed Web Application**:
 
 ---
 
-### Module 6: Academic Social Feed & Media Ingestion
+### Module 6: Notifications & Email Digests (F23, F24)
+- **Key Concepts**: Real-time notification inbox, WebSocket push delivery, unread counter badges, multi-event alerts (exam launch, grading, connections, sessions).
+- **Features Included**:
+  - **F23 (Real-Time In-App Notification Center)**: Built into `NotificationBell.jsx`, listening to live WebSocket events (`notification:new`) and fetching unread counts via `GET /api/notifications`.
+  - **F24 (Automated System Notifications & Email Digests)**: Multi-channel delivery for offline and email digests.
+
+- **Core Files**:
+  - Model: [`backend/src/models/Notification.js`](../backend/src/models/Notification.js)
+  - Service & Controller: [`backend/src/services/notificationService.js`](../backend/src/services/notificationService.js), [`backend/src/controllers/notificationController.js`](../backend/src/controllers/notificationController.js)
+  - Frontend: [`frontend/src/components/NotificationBell.jsx`](../frontend/src/components/NotificationBell.jsx)
+  - Test Suite: [`backend/tests/notificationService.test.js`](../backend/tests/notificationService.test.js)
+
+---
+
+### Module 7: Social Feed & Media Ingestion (F37 → F40)
 - **Key Concepts**: Multipart file ingestion, path-traversal sanitation, MIME inspection, topic filtering, and post resharing with commentary.
 - **Features Included**:
   - **F37 (Post Creation & 100MB File Attachments)**: Authoring posts with topic hashtags and attachments (Images, PDFs, Videos) verified by Multer middleware with path traversal guards.
@@ -252,33 +275,11 @@ NexusEdu is architected as a **3-Tier Distributed Web Application**:
 
 ---
 
-### Module 7: Educational Video Reels & Inline Range Streaming
-- **Key Concepts**: HTTP 206 Partial Content range requests, zero-drift viewport tracking with `IntersectionObserver`, native inline HTML5 video playback, and community reel uploads.
+### Module 8: Network, Connections & Direct Messaging (F41 → F45)
+- **Key Concepts**: Bilateral network graphs, compound unique indexing `{ requester: 1, recipient: 1 }`, mutual auto-accept, connection-filtered feeds, inbox connected peers search bar, and HTTP 403 DM gating.
 - **Features Included**:
-  - **F8-Reels (Inline Video Streaming & Range 206)**: Serves video chunks using HTTP 206 range headers (`bytes=start-end/total`), enabling instant seeking and inline playback without leaving the SPA.
-  - **F9-Reels (Zero-Drift IntersectionObserver Tracking)**: Client observer (threshold 0.65) tracks which reel card occupies the viewport, automatically playing the active video and pausing background videos.
-  - **F10-Reels (Educational Reel Video Uploads)**: Dedicated upload modal allowing creators to publish short educational clips (≤100MB, ≤120s) with topic categorization.
-
-```text
-[Client Requests Reel] ──> [HTTP Range Header: bytes=0-1048576]
-                                      │
-[Server Reads File Chunk] ──> [HTTP 206 Partial Content (Content-Range)]
-                                      │
-[Native HTML5 Video] <────────────────┘ (Plays Inline; Zero Viewport Drift)
-```
-
-- **Core Files**:
-  - Service & Controller: [`backend/src/services/reelsService.js`](../backend/src/services/reelsService.js), [`backend/src/controllers/postController.js`](../backend/src/controllers/postController.js)
-  - Frontend: [`frontend/src/pages/ReelsPage.jsx`](../frontend/src/pages/ReelsPage.jsx), [`frontend/src/components/ReelMedia.jsx`](../frontend/src/components/ReelMedia.jsx)
-  - Test Suites: [`backend/tests/reelsService.test.js`](../backend/tests/reelsService.test.js), [`backend/tests/reelsDiagnosis.test.js`](../backend/tests/reelsDiagnosis.test.js), [`backend/tests/reelsPhase9.test.js`](../backend/tests/reelsPhase9.test.js)
-
----
-
-### Module 8: Learning Network & Connection Handshake
-- **Key Concepts**: Bilateral network graphs, compound unique indexing `{ requester: 1, recipient: 1 }`, mutual ping-pong auto-accept, connection-filtered feeds, and HTTP 403 DM gating.
-- **Features Included**:
-  - **F41 (LinkedIn-Style Multi-State Connection Flow)**: State transitions (`none` → `pending_out` → `pending_in` → `accepted` → `declined`). If Alice sends a request to Bob while Bob has a pending request to Alice, the system automatically transitions both to `accepted`.
-  - **F42 (Direct Messaging & HTTP 403 Privacy Gating)**: Direct chat threads are restricted to accepted connections or active tutoring participants; unauthorized DM requests are rejected with HTTP 403 `not_connected`.
+  - **F41 (LinkedIn-Style Multi-State Connection Flow & Profile Connect)**: State transitions (`none` → `pending_out` → `pending_in` → `accepted` → `declined`). Users can send and accept requests directly from user cards and profiles.
+  - **F42 (Direct Messaging, HTTP 403 Privacy Gating & Inbox Search)**: Direct chat threads are restricted to accepted connections or active tutoring participants; unauthorized DM requests return HTTP 403. Includes an instant search bar in the messaging sidebar to search connected peers and start 1-on-1 chats, plus a dedicated `✍️ New Chat` modal.
   - **F43 & F44 (Group Chats & Real-Time Socket Messaging)**: Group study circle threads with real-time Socket.io relays and typing indicators.
   - **F45 (In-Chat Tutoring Dispatch)**: Quick CTA to initiate tutoring directly from a conversation.
 
@@ -291,33 +292,51 @@ NexusEdu is architected as a **3-Tier Distributed Web Application**:
 
 ---
 
-### Module 9: Analytics, GDPR Compliance & Content Moderation
-- **Key Concepts**: Student study tracking, tutor revenue charts, GDPR Article 20 data portability, and administrative moderation queues.
+### Module 9: Analytics & GDPR Data Package (F25 – F27)
+- **Key Concepts**: Student study tracking, tutor revenue charts, GDPR Article 20 data portability.
 - **Features Included**:
   - **F25 & F26 (Learner & Tutor Analytics)**: Study duration charts, quiz accuracy metrics, peer review history, and revenue progression.
   - **F27 (GDPR Data Portability Package)**: 1-Click download generating a structured JSON archive containing all user profile attributes, authored posts, messages, ratings, and exam logs.
-  - **F28 (Admin Moderation Queue & Audit Log)**: Admin interface displaying reported posts and explanations with instant resolution and takedown tools.
 
 - **Core Files**:
-  - Model: [`backend/src/models/Report.js`](../backend/src/models/Report.js)
-  - Services: [`backend/src/services/analyticsService.js`](../backend/src/services/analyticsService.js), [`backend/src/services/adminService.js`](../backend/src/services/adminService.js)
-  - Frontend: [`frontend/src/pages/AnalyticsDashboardPage.jsx`](../frontend/src/pages/AnalyticsDashboardPage.jsx), [`frontend/src/pages/AdminModerationPage.jsx`](../frontend/src/pages/AdminModerationPage.jsx)
-  - Test Suites: [`backend/tests/analyticsService.test.js`](../backend/tests/analyticsService.test.js), [`backend/tests/adminService.test.js`](../backend/tests/adminService.test.js)
+  - Services: [`backend/src/services/analyticsService.js`](../backend/src/services/analyticsService.js)
+  - Frontend: [`frontend/src/pages/AnalyticsDashboardPage.jsx`](../frontend/src/pages/AnalyticsDashboardPage.jsx)
+  - Test Suites: [`backend/tests/analyticsService.test.js`](../backend/tests/analyticsService.test.js)
 
 ---
 
-### Module 10: Cross-Cutting UX, Theming & Accessibility
-- **Key Concepts**: Pure CSS design tokens, pre-hydration head scripts preventing Flash of Unstyled Content (FOUC), WCAG 2.1 AA contrast standards, global Command Palette (`Ctrl+K`), and containerized CI/CD.
+### Module 10: UX, Accessibility, Theming & Cross-Cutting (F29 – F32)
+- **Key Concepts**: Pure CSS design tokens, pre-hydration head scripts preventing FOUC, high-contrast light theme engine, single theme toggle, adaptive `.hero-title` gradient, and global Command Palette (`Ctrl+K`).
 - **Features Included**:
-  - **F29 (Universal Dark/Light Theme Switcher)**: Comprehensive CSS token system with instant switching without page reload. Pre-hydration head script in `index.html` loads stored themes before DOM rendering.
-  - **F30 (Global Command Palette - `Ctrl+K`)**: Modal search index for instant navigation to any platform feature, page, or user.
-  - **F31 (Responsive Mobile Navigation)**: Touch-optimized bottom navigation bar for handheld viewports (320px–480px).
-  - **F32 (DevOps, Docker & GitHub Actions CI)**: Multi-stage container builds, health probes, and automated GitHub Actions CI testing matrix.
+  - **F29 (Universal Dark/Light Theme Switcher & High-Contrast Light Mode)**: Complete CSS token system with instant switching without page reload. Pre-hydration head script in `index.html` loads stored themes before DOM rendering. Light mode provides high-contrast badges, cards, inputs, and dark navy `.hero-title`.
+  - **F30 (Global Command Palette - `Ctrl+K`)**: Modal search index for instant navigation to any platform feature, page, or user with direct connection buttons.
+  - **F31 (Responsive Layout System)**: Fluid responsive layouts.
+  - **F32 (SRE, Health Probes & Dev Launcher)**: Health check probes and unified launcher.
 
 - **Core Files**:
   - Styles: [`frontend/src/index.css`](../frontend/src/index.css)
-  - Context & Shell: [`frontend/src/context/ThemeContext.jsx`](../frontend/src/context/ThemeContext.jsx), [`frontend/index.html`](../frontend/index.html), [`frontend/src/components/CommandPalette.jsx`](../frontend/src/components/CommandPalette.jsx), [`frontend/src/components/MobileBottomNav.jsx`](../frontend/src/components/MobileBottomNav.jsx)
+  - Context & Shell: [`frontend/src/context/ThemeContext.jsx`](../frontend/src/context/ThemeContext.jsx), [`frontend/index.html`](../frontend/index.html), [`frontend/src/components/CommandPalette.jsx`](../frontend/src/components/CommandPalette.jsx), [`frontend/src/components/Navbar.jsx`](../frontend/src/components/Navbar.jsx), [`frontend/src/pages/HomePage.jsx`](../frontend/src/pages/HomePage.jsx)
+
+---
+
+### Module 11: Mobile-First Responsive (sub-mod: UX subset of F31)
+- **Key Concepts**: Touch-optimized bottom navigation bar for handheld viewports (320px–480px), collapsible mobile chat and drawer panels.
+- **Core Files**: [`frontend/src/components/MobileBottomNav.jsx`](../frontend/src/components/MobileBottomNav.jsx), [`frontend/src/index.css`](../frontend/src/index.css)
+
+---
+
+### Module 12: Admin Moderation + SRE/CI (F28 + F32)
+- **Key Concepts**: Administrative moderation queue, content takedown, Docker configurations, GitHub Actions CI matrix, and 30 Jest test suites (172/172 tests passing).
+- **Features Included**:
+  - **F28 (Admin Moderation Queue & Audit Log)**: Admin interface displaying reported posts and explanations with instant resolution and takedown tools.
+  - **F32 (Industrial SRE & Automated Testing)**: Multi-stage Docker build, 30 automated backend Jest test suites (172/172 tests green) with in-memory MongoDB replica isolation.
+
+- **Core Files**:
+  - Model: [`backend/src/models/Report.js`](../backend/src/models/Report.js)
+  - Service & Controller: [`backend/src/services/adminService.js`](../backend/src/services/adminService.js), [`backend/src/controllers/adminController.js`](../backend/src/controllers/adminController.js)
+  - Frontend: [`frontend/src/pages/AdminModerationPage.jsx`](../frontend/src/pages/AdminModerationPage.jsx)
   - DevOps: [`docker-compose.yml`](../docker-compose.yml), [`Dockerfile`](../Dockerfile), [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
+  - Test Suite: [`backend/tests/adminService.test.js`](../backend/tests/adminService.test.js), [`backend/tests/api.test.js`](../backend/tests/api.test.js)
 
 ---
 

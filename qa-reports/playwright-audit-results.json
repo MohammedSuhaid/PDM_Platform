@@ -1,0 +1,10 @@
+{
+  "timestamp": "2026-08-27T15:13:52.209Z",
+  "totalAssertions": 17,
+  "passedAssertions": 17,
+  "screenshots": [
+    "qa-reports/screenshots/mobile-390-feed.png",
+    "qa-reports/screenshots/tablet-768-explanations.png",
+    "qa-reports/screenshots/desktop-1440-discovery.png"
+  ]
+}

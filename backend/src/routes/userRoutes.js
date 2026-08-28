@@ -81,6 +81,7 @@ router.post(
 router.delete('/me/avatar', protect, userController.deleteAvatar);
 
 router.get('/skill-swap', optionalAuth, userController.getSkillSwapListings);
+router.get('/discovery', optionalAuth, userController.getDiscovery);
 router.get('/:id', optionalAuth, userController.getProfile);
 
 export default router;

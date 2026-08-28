@@ -83,6 +83,7 @@ export function RegisterPage() {
     try {
       setLoading(true);
       await register(name, email, password, role);
+      localStorage.setItem('nexus_show_preferences', 'true');
       navigate('/feed');
     } catch (err) {
       setError(err.response?.data?.message || 'Registration failed');

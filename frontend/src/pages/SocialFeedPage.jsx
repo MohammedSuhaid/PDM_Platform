@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import api from '../services/api';
@@ -6,6 +7,7 @@ import OnboardingTopicModal from '../components/OnboardingTopicModal';
 import ShareModal from '../components/ShareModal';
 import ConnectRoleModal from '../components/ConnectRoleModal';
 import ConnectButton from '../components/ConnectButton';
+import PreferencesModal from '../components/PreferencesModal';
 import MediaUploader from '../components/MediaUploader';
 import ReelMedia from '../components/ReelMedia';
 import { SkeletonPost } from '../components/SkeletonLoader';
@@ -23,23 +25,55 @@ export default function SocialFeedPage() {
   const [selectedTopic, setSelectedTopic] = useState('All');
   const [newContent, setNewContent] = useState('');
   const [postTopic, setPostTopic] = useState('General');
+  const [postVisibility, setPostVisibility] = useState('public');
   const [attachedMedia, setAttachedMedia] = useState(null);
   const [showUploader, setShowUploader] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const [commentInputs, setCommentInputs] = useState({});
   const [openComments, setOpenComments] = useState({});
   const [showTopicModal, setShowTopicModal] = useState(false);
+  const [showPrefsModal, setShowPrefsModal] = useState(false);
 
   const [shareModalPost, setShareModalPost] = useState(null);
   const [connectModalUser, setConnectModalUser] = useState(null);
   const [suggestedUsers, setSuggestedUsers] = useState([]);
+  const [connectionMap, setConnectionMap] = useState({
+    accepted: new Set(),
+    pendingSent: new Set(),
+    pendingReceived: new Set()
+  });
 
   useEffect(() => {
     fetchPosts(selectedTopic);
-    if (user) fetchSuggestions();
+    if (user) {
+      fetchSuggestions();
+      fetchConnections();
+      const forcePref = typeof localStorage !== 'undefined' && localStorage.getItem('nexus_show_preferences') === 'true';
+      if (forcePref || (!user.preferences?.hasCompletedOnboarding && (!user.skillsTeach || user.skillsTeach.length === 0))) {
+        setShowPrefsModal(true);
+        if (typeof localStorage !== 'undefined') localStorage.removeItem('nexus_show_preferences');
+      }
+    }
   }, [selectedTopic, user]);
+
+  const fetchConnections = async () => {
+    if (!user) return;
+    try {
+      const res = await api.get('/connections/my');
+      const accepted = new Set((res.data.accepted || []).map((c) => {
+        const peer = c.requester?._id === user._id ? c.recipient : c.requester;
+        return (peer?._id || peer)?.toString();
+      }));
+      const pendingSent = new Set((res.data.pendingSent || []).map((c) => (c.recipient?._id || c.recipient)?.toString()));
+      const pendingReceived = new Set((res.data.pendingReceived || []).map((c) => (c.requester?._id || c.requester)?.toString()));
+      setConnectionMap({ accepted, pendingSent, pendingReceived });
+    } catch (err) {
+      console.warn('Could not fetch user connections:', err);
+    }
+  };
 
   const fetchPosts = async (topic) => {
     try {
@@ -72,6 +106,7 @@ export default function SocialFeedPage() {
       const payload = {
         content: newContent || 'Shared educational media',
         topic: postTopic,
+        visibility: postVisibility,
         postType: attachedMedia?.source === 'mp4' ? 'reel' : 'post',
         videoUrl: attachedMedia?.url || '',
         media: attachedMedia ? [attachedMedia] : []
@@ -85,7 +120,7 @@ export default function SocialFeedPage() {
       showToast({
         type: 'success',
         title: '🚀 Post Published',
-        message: `Shared to #${postTopic} feed successfully!`
+        message: `Shared to #${postTopic} feed successfully (${postVisibility})!`
       });
     } catch (err) {
       console.error('Error creating post:', err);
@@ -96,6 +131,17 @@ export default function SocialFeedPage() {
       });
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleRefresh = async () => {
+    try {
+      setRefreshing(true);
+      await fetchPosts(selectedTopic);
+      if (user) await fetchConnections();
+      showToast({ type: 'info', title: 'Feed Refreshed', message: 'Loaded latest community posts' });
+    } finally {
+      setRefreshing(false);
     }
   };
 
@@ -188,17 +234,15 @@ export default function SocialFeedPage() {
         />
       )}
 
-      {/* Connect Modal */}
-      {connectModalUser && (
-        <ConnectRoleModal
-          targetUser={connectModalUser}
-          onClose={() => setConnectModalUser(null)}
-          onConnected={() => {
-            setConnectModalUser(null);
-            fetchSuggestions();
-          }}
-        />
-      )}
+      {/* Preferences Modal (Floating Window for new accounts) */}
+      <PreferencesModal
+        isOpen={showPrefsModal}
+        onClose={() => setShowPrefsModal(false)}
+        onComplete={() => {
+          setShowPrefsModal(false);
+          fetchPosts(selectedTopic);
+        }}
+      />
 
       <div style={{ display: 'grid', gridTemplateColumns: '260px 1fr', gap: '2rem' }}>
         {/* Left Sidebar */}
@@ -255,17 +299,29 @@ export default function SocialFeedPage() {
                   />
                 )}
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.75rem' }}>
-                  <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.75rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+                  <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
                     <select
                       className="select"
                       style={{ width: 'auto', padding: '0.4rem 0.8rem', fontSize: '0.85rem' }}
                       value={postTopic}
                       onChange={(e) => setPostTopic(e.target.value)}
+                      title="Post Topic"
                     >
                       {TOPICS.filter((t) => t !== 'All').map((t) => (
                         <option key={t} value={t}>{t}</option>
                       ))}
+                    </select>
+                    <select
+                      className="select"
+                      style={{ width: 'auto', padding: '0.4rem 0.8rem', fontSize: '0.85rem' }}
+                      value={postVisibility}
+                      onChange={(e) => setPostVisibility(e.target.value)}
+                      title="Post Visibility"
+                      aria-label="Select post visibility"
+                    >
+                      <option value="public">🌐 Public (Everyone)</option>
+                      <option value="private">🔒 Private (Connections Only)</option>
                     </select>
                     <button
                       type="button"
@@ -283,6 +339,28 @@ export default function SocialFeedPage() {
             </div>
           )}
 
+          {/* Feed Header with Refresh */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+            <div>
+              <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-main)' }}>
+                {selectedTopic === 'All' ? '🌐 Community Pulse' : `#${selectedTopic} Feed`}
+              </h2>
+              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                {posts.length} {posts.length === 1 ? 'post' : 'posts'} displayed
+              </span>
+            </div>
+            <button
+              type="button"
+              className="btn btn-outline btn-xs"
+              onClick={handleRefresh}
+              disabled={refreshing || loading}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}
+            >
+              <span style={{ display: 'inline-block', transform: refreshing ? 'rotate(360deg)' : 'none', transition: 'transform 0.5s ease' }}>🔄</span>
+              {refreshing ? 'Refreshing...' : 'Refresh Feed'}
+            </button>
+          </div>
+
           {/* Posts Feed */}
           {loading ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
@@ -298,28 +376,62 @@ export default function SocialFeedPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
               {posts.map((post) => {
                 const isLiked = user && (post.likes || []).some((id) => id === user._id || id?._id === user._id);
+                const authorIdStr = (post.author?._id || post.author)?.toString();
+                const isConnectedPeer = connectionMap.accepted.has(authorIdStr);
+                const isPendingSent = connectionMap.pendingSent.has(authorIdStr);
+                const isPendingReceived = connectionMap.pendingReceived.has(authorIdStr);
+
                 return (
                   <div key={post._id} className="card">
                     {/* Author Header */}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                      <Link
+                        to={`/profile/${authorIdStr}`}
+                        style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textDecoration: 'none', color: 'inherit' }}
+                        title="View user profile & statistics"
+                      >
                         <img
                           src={post.author?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=50'}
                           alt={post.author?.name}
-                          style={{ width: '38px', height: '38px', borderRadius: '50%', objectFit: 'cover' }}
+                          style={{ width: '38px', height: '38px', borderRadius: '50%', objectFit: 'cover', cursor: 'pointer' }}
                         />
                         <div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                            <span style={{ fontWeight: 700, fontSize: '0.95rem' }}>{post.author?.name}</span>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                            <span style={{ fontWeight: 700, fontSize: '0.95rem', cursor: 'pointer' }}>{post.author?.name}</span>
                             <span className="badge badge-primary" style={{ fontSize: '0.7rem' }}>#{post.topic}</span>
+                            <span className="badge badge-subtle" style={{ fontSize: '0.65rem' }}>
+                              {post.visibility === 'private' ? '🔒 Private' : '🌐 Public'}
+                            </span>
                           </div>
                           <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                             {new Date(post.createdAt).toLocaleDateString()}
                           </span>
                         </div>
-                      </div>
-                      {user && user._id !== post.author?._id && (
-                        <ConnectButton targetUserId={post.author?._id} />
+                      </Link>
+                      {user && user._id !== authorIdStr && (
+                        isConnectedPeer ? (
+                          <span className="badge badge-subtle" style={{ fontSize: '0.75rem', opacity: 0.85 }}>✓ Connected</span>
+                        ) : isPendingSent ? (
+                          <span className="badge badge-subtle" style={{ fontSize: '0.75rem', opacity: 0.85 }}>⏳ Request Sent</span>
+                        ) : isPendingReceived ? (
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-xs"
+                            onClick={async () => {
+                              try {
+                                await api.post(`/connections/${authorIdStr}/accept`);
+                                fetchConnections();
+                                showToast({ type: 'success', title: 'Connected', message: `Connected with ${post.author?.name}` });
+                              } catch (err) {
+                                console.error('Accept error:', err);
+                              }
+                            }}
+                          >
+                            ✓ Accept
+                          </button>
+                        ) : (
+                          <ConnectButton targetUserId={authorIdStr} onChange={fetchConnections} />
+                        )
                       )}
                     </div>
 
@@ -343,8 +455,30 @@ export default function SocialFeedPage() {
                             style={{ width: '24px', height: '24px', borderRadius: '50%' }}
                           />
                           <span style={{ fontWeight: 600, fontSize: '0.85rem' }}>{post.sharedPost.author?.name}</span>
+                          <span className="badge badge-primary" style={{ fontSize: '0.65rem' }}>#{post.sharedPost.topic || 'General'}</span>
                         </div>
                         <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>{post.sharedPost.content}</p>
+                      </div>
+                    )}
+
+                    {/* Shared Explanation Embedding */}
+                    {post.sharedExplanation && (
+                      <div style={{ background: 'rgba(99, 102, 241, 0.06)', padding: '1rem', borderRadius: '8px', border: '1px solid rgba(99, 102, 241, 0.2)', marginBottom: '1rem' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
+                          <img
+                            src={post.sharedExplanation.author?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=50'}
+                            alt={post.sharedExplanation.author?.name}
+                            style={{ width: '24px', height: '24px', borderRadius: '50%' }}
+                          />
+                          <span style={{ fontWeight: 600, fontSize: '0.85rem' }}>{post.sharedExplanation.author?.name}</span>
+                          <span className="badge badge-primary" style={{ fontSize: '0.65rem' }}>💡 Explanation</span>
+                        </div>
+                        <h4 style={{ margin: '0.3rem 0', fontSize: '0.95rem', color: 'var(--accent-primary, #6366f1)' }}>
+                          {post.sharedExplanation.title}
+                        </h4>
+                        <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: 0 }}>
+                          {(post.sharedExplanation.content || '').slice(0, 180)}…
+                        </p>
                       </div>
                     )}
 
@@ -369,7 +503,7 @@ export default function SocialFeedPage() {
                         className="btn btn-outline btn-sm"
                         onClick={() => setShareModalPost(post)}
                       >
-                        🚀 Share
+                        🚀 Share {(post.sharesCount ? `(${post.sharesCount})` : '')}
                       </button>
                     </div>
 
@@ -418,6 +552,19 @@ export default function SocialFeedPage() {
           )}
         </div>
       </div>
+
+      {/* Share Modal */}
+      {shareModalPost && (
+        <ShareModal
+          isOpen={Boolean(shareModalPost)}
+          onClose={() => setShareModalPost(null)}
+          item={shareModalPost}
+          onShareSuccess={() => {
+            fetchPosts();
+            showToast?.({ type: 'success', title: 'Shared', message: 'Post reshared successfully!' });
+          }}
+        />
+      )}
     </div>
   );
 }

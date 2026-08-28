@@ -19,6 +19,8 @@ import connectionRoutes from './routes/connectionRoutes.js';
 import examRoutes from './routes/examRoutes.js';
 import analyticsRoutes from './routes/analyticsRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import discoveryRoutes from './routes/discoveryRoutes.js';
+import notificationRoutes from './routes/notificationRoutes.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -53,19 +55,27 @@ app.use((req, res, next) => {
 });
 
 // Rate Limiting
+const isDevOrTest = process.env.NODE_ENV !== 'production';
+const isLocalhost = (req) => {
+  const ip = req.ip || req.connection?.remoteAddress || '';
+  return ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1' || ip.includes('localhost');
+};
+
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 1000,
+  max: isDevOrTest ? 25000 : 5000,
   standardHeaders: true,
   legacyHeaders: false,
+  skip: (req) => isDevOrTest || isLocalhost(req),
   message: { message: 'Too many requests, please try again later.' }
 });
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 200,
+  max: isDevOrTest ? 5000 : 200,
   standardHeaders: true,
   legacyHeaders: false,
+  skip: (req) => isDevOrTest || isLocalhost(req),
   message: { message: 'Too many authentication attempts, please try again later.' }
 });
 
@@ -123,6 +133,8 @@ app.use('/api/connections', connectionRoutes);
 app.use('/api/exams', examRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/discovery', discoveryRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 // Health Check
 app.get('/api/health', (req, res) => {

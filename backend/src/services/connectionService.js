@@ -1,6 +1,8 @@
 import mongoose from 'mongoose';
 import Connection from '../models/Connection.js';
 import User from '../models/User.js';
+import { createNotification } from './notificationService.js';
+import logger from '../utils/logger.js';
 
 /**
  * Sends a connection request. Handles auto-accept when recipient has already sent a pending request.
@@ -34,6 +36,21 @@ export const request = async (requesterId, recipientId, role = 'peer', message =
     reversePending.status = 'accepted';
     reversePending.respondedAt = new Date();
     await reversePending.save();
+
+    // Notify original requester that request was auto-accepted
+    User.findById(reqIdStr).select('name').then((actor) => {
+      createNotification({
+        recipient: recIdStr,
+        sender: reqIdStr,
+        type: 'connection_accepted',
+        title: 'Connection Accepted',
+        message: `${actor?.name || 'Someone'} connected with you.`,
+        entityId: reversePending._id,
+        entityType: 'connection',
+        url: '/network'
+      }).catch((err) => logger.error('Error creating connection_accepted notification:', { error: err.message }));
+    }).catch(() => {});
+
     return { ...reversePending.toObject(), auto: true, status: 'accepted' };
   }
 
@@ -63,7 +80,7 @@ export const request = async (requesterId, recipientId, role = 'peer', message =
     return existing;
   }
 
-  return await Connection.create({
+  const newConn = await Connection.create({
     requester: reqIdStr,
     recipient: recIdStr,
     requesterRole: role || 'peer',
@@ -71,6 +88,22 @@ export const request = async (requesterId, recipientId, role = 'peer', message =
     status: 'pending',
     message
   });
+
+  // Notify recipient of new incoming connection request
+  User.findById(reqIdStr).select('name').then((requester) => {
+    createNotification({
+      recipient: recIdStr,
+      sender: reqIdStr,
+      type: 'connection_request',
+      title: 'Connection Request',
+      message: `${requester?.name || 'Someone'} sent you a connection request.`,
+      entityId: newConn._id,
+      entityType: 'connection',
+      url: '/network'
+    }).catch((err) => logger.error('Error creating connection_request notification:', { error: err.message }));
+  }).catch(() => {});
+
+  return newConn;
 };
 
 export const sendConnectionRequest = request;
@@ -110,6 +143,21 @@ export const accept = async (recipientId, requesterIdOrConnectionId) => {
   connection.status = 'accepted';
   connection.respondedAt = new Date();
   await connection.save();
+
+  // Notify requester that their connection request was accepted
+  User.findById(recIdStr).select('name').then((recipient) => {
+    createNotification({
+      recipient: connection.requester,
+      sender: recIdStr,
+      type: 'connection_accepted',
+      title: 'Connection Accepted',
+      message: `${recipient?.name || 'Someone'} accepted your connection request.`,
+      entityId: connection._id,
+      entityType: 'connection',
+      url: '/network'
+    }).catch((err) => logger.error('Error creating connection_accepted notification:', { error: err.message }));
+  }).catch(() => {});
+
   return connection;
 };
 
@@ -205,9 +253,9 @@ export const listMine = async (userId) => {
   }).populate('requester recipient', 'name avatar email role reputation skillsTeach skillsLearn');
 
   return {
-    accepted: connections.filter(c => c.status === 'accepted'),
-    pendingReceived: connections.filter(c => c.status === 'pending' && c.recipient._id.toString() === uid),
-    pendingSent: connections.filter(c => c.status === 'pending' && c.requester._id.toString() === uid)
+    accepted: connections.filter(c => c.status === 'accepted' && c.recipient && c.requester),
+    pendingReceived: connections.filter(c => c.status === 'pending' && c.recipient?._id?.toString() === uid),
+    pendingSent: connections.filter(c => c.status === 'pending' && c.requester?._id?.toString() === uid)
   };
 };
 
@@ -236,10 +284,29 @@ export const getSuggestedConnections = async (userId, limit = 5) => {
     ...existingConnections.map(c => c.recipient.toString())
   ];
 
-  return await User.find({
+  const userRole = user.role || (user.roles && user.roles[0]) || 'student';
+  const targetRole = (userRole === 'tutor') ? 'student' : 'tutor';
+
+  // Primary preference: inverse role (tutor -> student, student -> tutor)
+  const prioritized = await User.find({
     _id: { $nin: connectedUserIds },
+    role: { $ne: 'admin' },
+    $or: [{ role: targetRole }, { roles: targetRole }]
+  }).select('name avatar bio role roles skillsTeach skillsLearn reputation').limit(limit);
+
+  if (prioritized.length >= limit) {
+    return prioritized;
+  }
+
+  // Fallback fill to reach limit
+  const needed = limit - prioritized.length;
+  const existingIds = [...connectedUserIds, ...prioritized.map(u => u._id.toString())];
+  const remaining = await User.find({
+    _id: { $nin: existingIds },
     role: { $ne: 'admin' }
-  }).select('name avatar bio role skillsTeach skillsLearn reputation').limit(limit);
+  }).select('name avatar bio role roles skillsTeach skillsLearn reputation').limit(needed);
+
+  return [...prioritized, ...remaining];
 };
 
 export const getStatus = async (userId, targetUserId) => {

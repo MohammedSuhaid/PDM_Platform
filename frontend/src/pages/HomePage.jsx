@@ -10,7 +10,7 @@ export default function HomePage() {
         <span className="badge badge-primary" style={{ marginBottom: '1.25rem', padding: '0.4rem 1rem', fontSize: '0.95rem' }}>
           🚀 Welcome to <strong className="brand-text-gradient" style={{ marginLeft: '4px' }}>NexusEdu</strong> — Next-Gen Peer Learning
         </span>
-        <h1 style={{ fontSize: '3.2rem', fontWeight: 800, lineHeight: 1.15, marginBottom: '1.5rem', background: 'linear-gradient(135deg, #fff 0%, #94a3b8 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+        <h1 className="hero-title">
           Learn Faster. Explain Better. Earn Reputation.
         </h1>
         <p style={{ fontSize: '1.15rem', color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: '2.5rem' }}>

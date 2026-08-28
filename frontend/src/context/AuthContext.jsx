@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import api from '../services/api';
 
 const AuthContext = createContext();
@@ -32,13 +32,16 @@ export function AuthProvider({ children }) {
     return res.data;
   };
 
-  const register = async (name, email, password, role = 'student') => {
+  const register = async (name, email, password, role = 'student', customAvatar = null) => {
+    const cleanName = typeof name === 'string' ? name.trim() : 'User';
+    const autoAiAvatar = customAvatar || `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(cleanName || email)}&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf`;
     const res = await api.post('/auth/register', {
-      name,
+      name: cleanName,
       email,
       password,
       role,
-      skillsLearn: ['JavaScript', 'React', 'Python'] // Default suggested topics on registration (Issue 6 Fix)
+      avatar: autoAiAvatar,
+      skillsLearn: ['JavaScript', 'React', 'Python']
     });
     api.setTokens(res.data.accessToken, res.data.refreshToken);
     setUser(res.data.user);
@@ -50,9 +53,9 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
-  const updateCurrentUser = (updatedData) => {
-    setUser((prev) => ({ ...prev, ...updatedData }));
-  };
+  const updateCurrentUser = useCallback((updatedData) => {
+    setUser((prev) => (prev ? { ...prev, ...updatedData } : null));
+  }, []);
 
   return (
     <AuthContext.Provider value={{ user, loading, login, register, logout, updateCurrentUser }}>

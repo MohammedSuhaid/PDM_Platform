@@ -112,4 +112,27 @@ describe('tokenService Comprehensive Tests (F35, F36)', () => {
       )
     ).rejects.toThrow('Insufficient tokens for this privilege');
   });
+
+  it('retrieves shop catalog and purchases catalog perk with cryptographic HMAC signature (F35/F36)', async () => {
+    const shopper = await authService.registerUser({
+      name: 'Perk Buyer',
+      email: 'perkbuyer@example.com',
+      password: 'password123'
+    });
+
+    await User.findByIdAndUpdate(shopper.user._id, { tokenBalance: 500 });
+
+    const catalog = await tokenService.getShopCatalog();
+    expect(catalog.length).toBeGreaterThanOrEqual(4);
+    const perk = catalog[0];
+
+    const result = await tokenService.buyCatalogPrivilege(shopper.user._id, perk.id);
+    expect(result.tokenBalance).toBe(500 - perk.cost);
+    expect(result.purchase.privilegeId).toBe(perk.id);
+    expect(result.transaction.signature).toBeDefined();
+
+    const myPrivileges = await tokenService.getMyPrivileges(shopper.user._id);
+    expect(myPrivileges.length).toBe(1);
+    expect(myPrivileges[0].privilegeId).toBe(perk.id);
+  });
 });

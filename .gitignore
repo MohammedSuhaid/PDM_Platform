@@ -52,3 +52,8 @@ uploads/temp/
 *.temp
 diagram_render.html
 test.txt
+__pycache__/
+*.pyc
+scratch/
+backend/uploads/
+uploads/

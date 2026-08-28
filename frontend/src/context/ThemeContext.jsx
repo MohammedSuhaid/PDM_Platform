@@ -15,7 +15,9 @@ export function ThemeProvider({ children }) {
     document.documentElement.dataset.theme = theme;
     try {
       localStorage.setItem('et.theme', theme);
-    } catch {}
+    } catch (e) {
+      console.warn('LocalStorage unavailable for theme persistence', e);
+    }
   }, [theme]);
 
   const api = useMemo(

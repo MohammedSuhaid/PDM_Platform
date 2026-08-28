@@ -259,16 +259,30 @@ export default function ReelsPage() {
             </button>
           ))}
         </div>
-        {user && (
+        <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
           <button
             type="button"
-            className="btn btn-primary btn-xs"
+            className="btn btn-outline btn-xs"
             style={{ borderRadius: '999px', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '0.3rem' }}
-            onClick={() => setShowUploadModal(true)}
+            onClick={() => {
+              fetchReels(selectedTopic);
+              showToast({ type: 'info', title: 'Reels Refreshed', message: 'Loaded latest reels' });
+            }}
+            disabled={loading}
           >
-            ➕ Upload Reel
+            <span>🔄</span> Refresh
           </button>
-        )}
+          {user && (
+            <button
+              type="button"
+              className="btn btn-primary btn-xs"
+              style={{ borderRadius: '999px', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '0.3rem' }}
+              onClick={() => setShowUploadModal(true)}
+            >
+              ➕ Upload Reel
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Upload Reel Modal */}

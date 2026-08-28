@@ -51,6 +51,17 @@ export default function NetworkPage() {
     }
   };
 
+  const handleCancelSent = async (targetUserId) => {
+    try {
+      await api.delete(`/connections/${targetUserId}`);
+      showToast({ type: 'info', title: 'Request Withdrawn', message: 'Connection request cancelled.' });
+      fetchNetworkData();
+    } catch (err) {
+      console.error('Error cancelling request:', err);
+      showToast({ type: 'error', title: 'Error', message: 'Could not cancel request' });
+    }
+  };
+
   const handleStartDM = async (peerId) => {
     try {
       await api.post('/messages/conversations', { recipientId: peerId });
@@ -77,33 +88,45 @@ export default function NetworkPage() {
 
   return (
     <div className="container" style={{ padding: '2rem 1rem', maxWidth: '1000px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '0.75rem' }}>
         <div>
           <h1 style={{ fontSize: '1.75rem', fontWeight: 800 }}>🌐 Learning Network</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
             Connect with peer students, senior mentors, and specialized tutors.
           </p>
         </div>
-        <Link to="/profile/edit" className="btn btn-outline btn-sm">
-          ⚙️ My Profile
-        </Link>
+        <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <button type="button" className="btn btn-outline btn-sm" onClick={fetchNetworkData}>
+            🔄 Refresh
+          </button>
+          <Link to="/profile/edit" className="btn btn-outline btn-sm">
+            ⚙️ My Profile
+          </Link>
+        </div>
       </div>
 
       {/* Tabs */}
-      <div style={{ display: 'flex', gap: '0.5rem', borderBottom: '1px solid var(--border)', marginBottom: '1.5rem', paddingBottom: '0.5rem' }}>
+      <div style={{ display: 'flex', gap: '0.5rem', borderBottom: '1px solid var(--border)', marginBottom: '1.5rem', paddingBottom: '0.5rem', flexWrap: 'wrap' }}>
         <button
           type="button"
           className={`btn btn-sm ${activeTab === 'connections' ? 'btn-primary' : 'btn-outline'}`}
           onClick={() => setActiveTab('connections')}
         >
-          🤝 Connected Peers ({(connections.accepted || []).length})
+          🤝 Connected ({(connections.accepted || []).length})
         </button>
         <button
           type="button"
           className={`btn btn-sm ${activeTab === 'pending' ? 'btn-primary' : 'btn-outline'}`}
           onClick={() => setActiveTab('pending')}
         >
-          ⏳ Pending Requests ({(connections.pendingReceived || []).length})
+          📥 Received ({(connections.pendingReceived || []).length})
+        </button>
+        <button
+          type="button"
+          className={`btn btn-sm ${activeTab === 'sent' ? 'btn-primary' : 'btn-outline'}`}
+          onClick={() => setActiveTab('sent')}
+        >
+          📤 Sent Requests ({(connections.pendingSent || []).length})
         </button>
         <button
           type="button"
@@ -217,7 +240,46 @@ export default function NetworkPage() {
             </div>
           )}
 
-          {/* Tab 3: Discover Suggestions */}
+          {/* Tab 3: Sent Requests */}
+          {activeTab === 'sent' && (
+            <div>
+              {(connections.pendingSent || []).length === 0 ? (
+                <div className="card" style={{ textAlign: 'center', padding: '3rem 1rem' }}>
+                  <p style={{ color: 'var(--text-muted)' }}>No sent requests awaiting peer response.</p>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                  {connections.pendingSent.map((c) => (
+                    <div key={c._id} className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--bg-subtle)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                        {c.recipient?.avatar ? (
+                          <img src={c.recipient.avatar} alt={c.recipient.name} style={{ width: '44px', height: '44px', borderRadius: '50%', objectFit: 'cover' }} />
+                        ) : (
+                          <div style={{ width: '44px', height: '44px', borderRadius: '50%', background: '#6366f1', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, color: '#fff' }}>
+                            {getUserInitials(c.recipient?.name)}
+                          </div>
+                        )}
+                        <div>
+                          <h4 style={{ fontSize: '0.95rem', fontWeight: 700 }}>{c.recipient?.name}</h4>
+                          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>⏳ Waiting for peer acceptance</span>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-xs"
+                        onClick={() => handleCancelSent(c.recipient?._id || c.recipient)}
+                      >
+                        ✕ Cancel Request
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Tab 4: Discover Suggestions */}
           {activeTab === 'discover' && (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1rem' }}>
               {suggestions.map((s) => (

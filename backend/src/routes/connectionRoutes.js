@@ -22,6 +22,7 @@ router.post('/:userId/reject', connectionController.reject);
 router.put('/:userId/reject', connectionController.reject);
 
 router.put('/respond/:id', connectionController.respond);
+router.put('/:id/respond', connectionController.respond);
 
 router.delete('/:userId', connectionController.remove);
 

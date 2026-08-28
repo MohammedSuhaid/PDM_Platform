@@ -32,6 +32,7 @@ const PostSchema = new mongoose.Schema({
   videoUrl: { type: String, default: '' },
   media: [MediaItemSchema],
   sharedPost: { type: mongoose.Schema.Types.ObjectId, ref: 'Post' },
+  sharedExplanation: { type: mongoose.Schema.Types.ObjectId, ref: 'Explanation' },
   shareCommentary: { type: String, default: '' },
   likes: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
   comments: [{
@@ -39,13 +40,17 @@ const PostSchema = new mongoose.Schema({
     text: { type: String, required: true },
     createdAt: { type: Date, default: Date.now }
   }],
+  visibility: { type: String, enum: ['public', 'private', 'friends'], default: 'private' },
   sharesCount: { type: Number, default: 0 },
   createdAt: { type: Date, default: Date.now }
 });
 
 PostSchema.index({ author: 1, createdAt: -1 });
+PostSchema.index({ visibility: 1, createdAt: -1 });
 PostSchema.index({ topic: 1, createdAt: -1 });
 PostSchema.index({ postType: 1, createdAt: -1 });
+PostSchema.index({ sharedPost: 1 });
+PostSchema.index({ sharedExplanation: 1 });
 PostSchema.index({ 'media.source': 1 });
 PostSchema.index({ 'media.status': 1 });
 

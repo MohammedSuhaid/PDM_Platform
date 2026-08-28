@@ -20,17 +20,19 @@
 2. [Overall Description & System Architecture](#2-overall-description--system-architecture)
    - 2.1 [Product Perspective](#21-product-perspective)
    - 2.2 [User Roles & Permissions](#22-user-roles--permissions)
-3. [Functional Requirements](#3-functional-requirements)
-   - 3.1 [Authentication & User Management](#31-module-1-authentication--profile-management)
-   - 3.2 [Social Learning Feed & Media Pipeline](#32-module-2-social-feed--media-ingestion-pipeline)
-   - 3.3 [Educational Reels & Video Streaming](#33-module-3-educational-video-reels)
-   - 3.4 [Browse Explanations, AI Summaries & Quizzes](#34-module-4-browse-explanations-ai-summaries--quizzes)
-   - 3.5 [1-on-1 Tutoring & WebRTC Collaboration](#35-module-5-tutoring-matching-scheduling--webrtc)
-   - 3.6 [Exams, Live Proctoring & Anti-Cheat](#36-module-6-exams-live-proctoring--anti-cheat)
-   - 3.7 [Token Privilege Shop & Skill Economy](#37-module-7-token-privilege-shop--reputation-economy)
-   - 3.8 [Network, Connections & Direct Messaging](#38-module-8-network-connections--gated-messaging)
-   - 3.9 [Analytics, GDPR & Data Management](#39-module-9-analytics-dashboard--gdpr-compliance)
-   - 3.10 [System Administration & Moderation](#310-module-10-administration--content-moderation)
+3. [Functional Requirements (12 Official Modules)](#3-functional-requirements)
+   - 3.1 [Module 1: Authentication & User Profile Management (F1, F2, F13)](#31-module-1-authentication--user-profile-management)
+   - 3.2 [Module 2: Content Core: Explanations, Rating & Reputation (F3 → F12)](#32-module-2-content-core-explanations-rating--reputation)
+   - 3.3 [Module 3: Tutoring Marketplace & Real-Time WebRTC (F14 → F22)](#33-module-3-tutoring-marketplace--real-time-webrtc)
+   - 3.4 [Module 4: Exam & Multi-Invigilator Proctoring (F33, F34, F46 – F48)](#34-module-4-exam--multi-invigilator-proctoring)
+   - 3.5 [Module 5: Token Economy & Privilege Shop (F35, F36)](#35-module-5-token-economy--privilege-shop)
+   - 3.6 [Module 6: Notifications & Email Digests (F23, F24)](#36-module-6-notifications--email-digests)
+   - 3.7 [Module 7: Social Feed & Media Ingestion (F37 → F40)](#37-module-7-social-feed--media-ingestion)
+   - 3.8 [Module 8: Network, Connections & Direct Messaging (F41 → F45)](#38-module-8-network-connections--direct-messaging)
+   - 3.9 [Module 9: Analytics & GDPR Data Package (F25 – F27)](#39-module-9-analytics--gdpr-data-package)
+   - 3.10 [Module 10: UX, Accessibility, Theming & Cross-Cutting (F29 – F32)](#310-module-10-ux-accessibility-theming--cross-cutting)
+   - 3.11 [Module 11: Mobile-First Responsive (sub-mod: UX subset of F31)](#311-module-11-mobile-first-responsive)
+   - 3.12 [Module 12: Admin Moderation + SRE/CI (F28 + F32)](#312-module-12-admin-moderation--sreci)
 4. [Non-Functional Requirements](#4-non-functional-requirements)
    - 4.1 [Performance & Scalability](#41-performance--scalability)
    - 4.2 [Security & Access Control](#42-security--access-control)
@@ -103,51 +105,56 @@ graph TD
 
 # 3. Functional Requirements
 
-### 3.1 Module 1: Authentication & Profile Management
-- **FR-01 (User Registration)**: The system shall allow users to register with name, email, password, and primary role (`student` or `tutor`). Passwords must be hashed using bcrypt (cost factor 10). Initial avatar must be `null` with fallback to initials.
-- **FR-02 (Show/Hide Password Toggle)**: The system shall provide an accessible eye toggle icon on password inputs (`aria-pressed`, dynamic `type="password" ↔ type="text"`, tabIndex focusable only when input contains text).
-- **FR-03 (JWT Authentication)**: The system shall issue standard Bearer JWT access tokens and refresh tokens.
-- **FR-04 (Avatar Upload Pipeline)**: Users can upload avatar images (`image/jpeg`, `image/png`, `image/webp`) up to 5MB via `POST /api/users/me/avatar` and delete them via `DELETE /api/users/me/avatar`.
+### 3.1 Module 1: Authentication & User Profile Management (F1, F2, F13)
+- **FR-01 (User Registration & Auth)**: The system shall allow users to register with name, email, password, and primary role (`student` or `tutor`). Passwords must be hashed using bcrypt (cost factor 10).
+- **FR-02 (Show/Hide Password Toggle)**: The system shall provide an accessible eye toggle icon on password inputs (`aria-pressed`, dynamic `type="password" ↔ type="text"`).
+- **FR-03 (Public Profile Viewing & Star Distribution)**: Any authenticated user can view another user's public profile (`/profile/:id`), inspecting skills, bio, Elo, and granular 5★ to 1★ rating distribution charts for sessions and explanations.
+- **FR-04 (Inline Profile Connect)**: Public profiles shall feature a dynamic connect button allowing sending, accepting, and inspecting connection states directly.
 
-### 3.2 Module 2: Social Feed & Media Ingestion Pipeline
-- **FR-05 (Post Creation & Media)**: Users can publish posts containing text, selected academic topic tags (`#JavaScript`, `#React`, `#Python`, `#Algorithms`, etc.), and attachments (video, document, image) up to 100MB.
-- **FR-06 (Feed Visibility & Connections Filter)**: Feed queries (`GET /api/posts/feed`) shall strictly return posts authored by accepted connections and the authenticated user, excluding broken media.
-- **FR-07 (Social Interactions)**: Users can toggle likes, post comments, and reshare posts with custom commentary to their timeline.
+### 3.2 Module 2: Content Core: Explanations, Rating & Reputation (F3 → F12)
+- **FR-05 (Explanation Creation & Revisions)**: Users can create rich markdown explanations with syntax highlighting. Updates increment versions and store revision snapshots.
+- **FR-06 (Rubric Reviews & Token Economics)**: Peers submit composite ratings with rubric dimensions (Clarity, Depth, Structure). High ratings (4★/5★) grant skill tokens to authors; low ratings (1★/2★) apply token penalties floored at 0 and signed via HMAC ledger.
+- **FR-07 (AI Reading Times & Quizzes)**: Automated reading time estimates and instant interactive practice quizzes parsed from markdown takeaways.
 
-### 3.3 Module 3: Educational Video Reels
-- **FR-08 (Inline HTML5 Video Playback)**: Reels must play directly within the SPA viewport using native `<video>` elements with HTTP 206 Partial Content range requests, avoiding external redirects.
-- **FR-09 (Zero-Drift Scroll Tracking)**: An `IntersectionObserver` shall detect the active visible reel (threshold 0.65) to automatically play the active card and pause off-screen reels.
-- **FR-10 (Reels Upload Modal)**: Authenticated users can upload short educational videos (≤120s) with title and topic tags.
+### 3.3 Module 3: Tutoring Marketplace & Real-Time WebRTC (F14 → F22)
+- **FR-08 (Tutor Discovery & Profile Links)**: Marketplace cards provide clickable links and a `👤 View Profile` button navigating to tutor profiles.
+- **FR-09 (Session Booking & Token Escrow)**: Booking holds required tokens in escrow until session completion.
+- **FR-10 (Real-Time Mentoring Chat & WebRTC)**: Live room chat operates like Google Classroom (`tutoring:message`) independent of camera hardware; WebRTC provides P2P video/audio and collaborative notepad.
+- **FR-11 (Active Session Rating & Penalties)**: Post-session evaluation modal submits mutual ratings; high ratings reward bonus tokens, while sub-par ratings deduct tokens.
 
-### 3.4 Module 4: Browse Explanations, AI Summaries & Quizzes
-- **FR-11 (Topic Filter & Search)**: Users can browse peer-written explanations filtered by category, difficulty level, and keywords.
-- **FR-12 (AI Summary Modal)**: Users can generate estimated reading times and key takeaway bullet summaries for any explanation.
-- **FR-13 (AI Practice Quizzes)**: Users can launch interactive practice quizzes with immediate feedback and explanation reveals.
+### 3.4 Module 4: Exam & Multi-Invigilator Proctoring (F33, F34, F46 – F48)
+- **FR-12 (Customized Exam Question Builder)**: Instructors can build exams with MCQ, Live Coding, Essay/Writing, and Google Forms question types.
+- **FR-13 (Real-Time Launch Broadcast)**: Launching an exam dispatches live notifications and WebSocket alerts to connected peers.
+- **FR-14 (In-Room Join Banners & Presence Drawer)**: The room announces entering users with floating banners and maintains a live participant roster.
+- **FR-15 (Side-by-Side Live Exam Chat)**: Real-time full-duplex chat runs alongside exam questions.
+- **FR-16 (Proctor Controls & Script Storage)**: Invigilators can warn or expel candidates and promote co-invigilators. Submitted scripts are securely stored and viewable exclusively by creators/invigilators for manual grading.
 
-### 3.5 Module 5: Tutoring Matching, Scheduling & WebRTC
-- **FR-14 (Tutor Matching Algorithm)**: The system matches learners with tutors based on complementary `skillsLearn` and `skillsTeach` tags and Elo scores.
-- **FR-15 (Session Booking & Token Escrow)**: Learners can book tutoring sessions with skill token transfer held until session completion.
-- **FR-16 (WebRTC Room & Signaling)**: The system provides real-time WebRTC audio/video signaling and in-session collaborative notes.
+### 3.5 Module 5: Token Economy & Privilege Shop (F35, F36)
+- **FR-17 (HMAC Cryptographic Ledger)**: All token movements generate HMAC-SHA256 signatures over transaction metadata; non-negative balances are strictly enforced.
+- **FR-18 (Privilege Shop)**: Users spend tokens on verified badges and cosmetic flairs.
 
-### 3.6 Module 6: Exams, Live Proctoring & Anti-Cheat
-- **FR-17 (Exam Taking)**: Examinees can launch timed exams with auto-saving answers and synchronized countdown clocks.
-- **FR-18 (Anti-Cheat Infraction Detection)**: The client monitors tab switching, full-screen exits, and WebRTC camera loss, instantly emitting infractions over Socket.io to the proctor room.
+### 3.6 Module 6: Notifications & Email Digests (F23, F24)
+- **FR-19 (Real-Time In-App Notification Center)**: WebSocket-driven alert center with unread counter badges for exam launches, grades, connections, and sessions.
 
-### 3.7 Module 7: Token Privilege Shop & Reputation Economy
-- **FR-19 (Elo Rating Calculations)**: Real-time Elo scoring dynamically updates based on peer reviews and tutoring session outcomes.
-- **FR-20 (Privilege Shop)**: Users can redeem earned skill tokens for platform privileges (e.g., Profile Custom Themes, Verified Mentor Badges, Exam Priority).
+### 3.7 Module 7: Social Feed & Media Ingestion (F37 → F40)
+- **FR-20 (Post Creation & 100MB Media)**: Authoring posts with topic hashtags and attachments up to 100MB; post resharing with commentary.
 
-### 3.8 Module 8: Network, Connections & Gated Messaging
-- **FR-21 (LinkedIn-Style Connection Flow)**: Supports `request` → `pending` → `accept` → `connected` lifecycle with mutual ping-pong auto-accept.
-- **FR-22 (DM Gating)**: Direct messaging is restricted to connected peers or users with an active tutoring session (HTTP 403 `not_connected` enforcement).
-- **FR-23 (Network Page)**: A dedicated `/network` interface displays Connected Peers, Pending Incoming Requests, and Suggested Discoveries.
+### 3.8 Module 8: Network, Connections & Direct Messaging (F41 → F45)
+- **FR-21 (LinkedIn-Style Connection Flow)**: State transitions with mutual auto-accept.
+- **FR-22 (DM Gating & Inbox Search)**: Real-time search bar in the messaging sidebar to search connected peers and start 1-on-1 chats, plus `✍️ New Chat` modal. Non-connected DMs blocked with HTTP 403.
 
-### 3.9 Module 9: Analytics Dashboard & GDPR Compliance
-- **FR-24 (Learning Analytics)**: Visual charts displaying study hours, sessions completed, and topic mastery.
-- **FR-25 (GDPR Data Portability & Erasure)**: Users can download their complete platform data in JSON format or trigger account pseudonymization.
+### 3.9 Module 9: Analytics & GDPR Data Package (F25 – F27)
+- **FR-23 (Analytics & GDPR Export)**: Learning metrics and 1-click GDPR JSON data export.
 
-### 3.10 Module 10: Administration & Content Moderation
-- **FR-26 (Content Moderation)**: Administrators can view flagged posts, delete abusive content, and ban offending users.
+### 3.10 Module 10: UX, Accessibility, Theming & Cross-Cutting (F29 – F32)
+- **FR-24 (High-Contrast Dual Theme & Adaptive Hero)**: CSS design system with pre-hydration script, high-contrast light mode, single theme toggle, and adaptive `.hero-title`.
+- **FR-25 (Command Palette)**: Global shortcut (`Ctrl+K`) for rapid navigation and user discovery.
+
+### 3.11 Module 11: Mobile-First Responsive (sub-mod: UX subset of F31)
+- **FR-26 (Touch Navigation)**: Sticky bottom navigation bar and fluid drawers for mobile viewports.
+
+### 3.12 Module 12: Admin Moderation + SRE/CI (F28 + F32)
+- **FR-27 (Moderation & CI Testing)**: Admin report resolution queue; 30 automated Jest test suites (172/172 tests green) with in-memory MongoDB replica isolation.
 
 ---
 

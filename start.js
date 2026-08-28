@@ -17,7 +17,8 @@ try {
 }
 
 const spawnProcess = (name, command, args, cwd) => {
-  const child = spawn(command, args, { cwd, shell: true, stdio: 'pipe' });
+  const fullCmd = Array.isArray(args) && args.length > 0 ? `${command} ${args.join(' ')}` : command;
+  const child = spawn(fullCmd, { cwd, shell: true, stdio: 'pipe' });
 
   child.stdout.on('data', (data) => {
     const lines = data.toString().split('\n').filter(Boolean);

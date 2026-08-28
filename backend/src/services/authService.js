@@ -17,7 +17,7 @@ export const generateTokens = (user) => {
   return { accessToken, refreshToken };
 };
 
-export const registerUser = async ({ name, email, password, role = 'student' }) => {
+export const registerUser = async ({ name, email, password, role = 'student', avatar = null, ...rest }) => {
   if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
     const error = new Error('Email and password must be valid strings');
     error.statusCode = 400;
@@ -32,13 +32,16 @@ export const registerUser = async ({ name, email, password, role = 'student' }) 
     throw error;
   }
 
+  const cleanName = typeof name === 'string' ? name.trim() : 'User';
+
   const user = await User.create({
-    name: typeof name === 'string' ? name.trim() : 'User',
+    name: cleanName,
     email: normalizedEmail,
     password,
     role,
     roles: [role],
-    avatar: null
+    avatar: avatar || null,
+    skillsLearn: rest.skillsLearn || []
   });
 
   const tokens = generateTokens(user);

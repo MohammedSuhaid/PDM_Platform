@@ -1,8 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import api from '../services/api';
 
 export default function CommandPalette({ isOpen, onClose }) {
   const [query, setQuery] = useState('');
+  const [userResults, setUserResults] = useState([]);
+  const [searchingUsers, setSearchingUsers] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef(null);
   const navigate = useNavigate();
@@ -27,8 +30,40 @@ export default function CommandPalette({ isOpen, onClose }) {
   );
 
   useEffect(() => {
+    if (!query.trim()) {
+      setUserResults([]);
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      try {
+        setSearchingUsers(true);
+        const res = await api.get(`/users/discovery?search=${encodeURIComponent(query.trim())}`);
+        const formattedUsers = (res.data || []).slice(0, 6).map((u) => ({
+          id: `user_${u._id}`,
+          title: u.name,
+          subtitle: `👤 Academic Profile • ${u.role || 'student'} • ⚡ Elo ${u.reputation?.elo || 1200}${u.skillsTeach?.length ? ' • Teaches ' + u.skillsTeach.slice(0, 2).join(', ') : ''}`,
+          icon: '👤',
+          avatar: u.avatar,
+          path: `/profile/${u._id}`
+        }));
+        setUserResults(formattedUsers);
+      } catch (err) {
+        console.warn('User search error in CommandPalette:', err);
+      } finally {
+        setSearchingUsers(false);
+      }
+    }, 200);
+
+    return () => clearTimeout(timer);
+  }, [query]);
+
+  const allItems = [...userResults, ...filteredCommands];
+
+  useEffect(() => {
     if (isOpen) {
       setQuery('');
+      setUserResults([]);
       setSelectedIndex(0);
       setTimeout(() => inputRef.current?.focus(), 50);
     }
@@ -42,20 +77,20 @@ export default function CommandPalette({ isOpen, onClose }) {
         onClose();
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
-        setSelectedIndex((prev) => (prev + 1) % (filteredCommands.length || 1));
+        setSelectedIndex((prev) => (prev + 1) % (allItems.length || 1));
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
-        setSelectedIndex((prev) => (prev - 1 + filteredCommands.length) % (filteredCommands.length || 1));
-      } else if (e.key === 'Enter' && filteredCommands[selectedIndex]) {
+        setSelectedIndex((prev) => (prev - 1 + allItems.length) % (allItems.length || 1));
+      } else if (e.key === 'Enter' && allItems[selectedIndex]) {
         e.preventDefault();
-        navigate(filteredCommands[selectedIndex].path);
+        navigate(allItems[selectedIndex].path);
         onClose();
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, filteredCommands, selectedIndex, navigate, onClose]);
+  }, [isOpen, allItems, selectedIndex, navigate, onClose]);
 
   if (!isOpen) return null;
 
@@ -80,7 +115,7 @@ export default function CommandPalette({ isOpen, onClose }) {
           <input
             ref={inputRef}
             type="text"
-            placeholder="Type a command or jump to page... (Esc to close)"
+            placeholder="Search peers, tutors, or jump to page... (Esc to close)"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -95,16 +130,20 @@ export default function CommandPalette({ isOpen, onClose }) {
               outline: 'none'
             }}
           />
-          <span className="badge" style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)', fontSize: '0.7rem' }}>ESC</span>
+          {searchingUsers ? (
+            <span className="badge" style={{ background: 'var(--bg-subtle)', color: 'var(--primary)', fontSize: '0.7rem' }}>Searching...</span>
+          ) : (
+            <span className="badge" style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)', fontSize: '0.7rem' }}>ESC</span>
+          )}
         </div>
 
         <div style={{ maxHeight: '340px', overflowY: 'auto', padding: '0.5rem' }}>
-          {filteredCommands.length === 0 ? (
+          {allItems.length === 0 ? (
             <p style={{ color: 'var(--text-muted)', padding: '1.5rem', textAlign: 'center', fontSize: '0.9rem' }}>
-              No matching pages or actions found.
+              No matching pages, tutors, or peers found.
             </p>
           ) : (
-            filteredCommands.map((cmd, idx) => (
+            allItems.map((cmd, idx) => (
               <div
                 key={cmd.id}
                 style={{
@@ -124,7 +163,15 @@ export default function CommandPalette({ isOpen, onClose }) {
                   onClose();
                 }}
               >
-                <span style={{ fontSize: '1.3rem' }}>{cmd.icon}</span>
+                {cmd.avatar ? (
+                  <img
+                    src={cmd.avatar}
+                    alt={cmd.title}
+                    style={{ width: '32px', height: '32px', borderRadius: '50%', objectFit: 'cover', border: '1px solid var(--border)' }}
+                  />
+                ) : (
+                  <span style={{ fontSize: '1.3rem' }}>{cmd.icon}</span>
+                )}
                 <div style={{ flex: 1 }}>
                   <p style={{ fontWeight: 600, fontSize: '0.92rem', color: selectedIndex === idx ? 'var(--primary)' : 'var(--text-main)' }}>
                     {cmd.title}
@@ -132,7 +179,9 @@ export default function CommandPalette({ isOpen, onClose }) {
                   <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{cmd.subtitle}</p>
                 </div>
                 {selectedIndex === idx && (
-                  <span style={{ fontSize: '0.75rem', color: 'var(--primary)', fontWeight: 600 }}>↵ Jump</span>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--primary)', fontWeight: 600 }}>
+                    {cmd.path.startsWith('/profile') ? '👤 View Profile' : '↵ Jump'}
+                  </span>
                 )}
               </div>
             ))

@@ -22,14 +22,18 @@ const UserSchema = new mongoose.Schema({
     badges: [{ type: String }]
   },
   tokenBalance: { type: Number, default: 100 },
+  preferences: { type: mongoose.Schema.Types.Mixed, default: () => ({ hasCompletedOnboarding: false, topics: [] }) },
   passwordResetToken: { type: String },
   passwordResetExpires: { type: Date },
   privileges: [{
     name: { type: String },
     expiresAt: { type: Date }
   }],
+  isAcceptingSessions: { type: Boolean, default: true },
   createdAt: { type: Date, default: Date.now }
 });
+
+UserSchema.index({ isAcceptingSessions: 1 });
 
 UserSchema.pre('save', async function (next) {
   if (!this.isModified('password')) return next();

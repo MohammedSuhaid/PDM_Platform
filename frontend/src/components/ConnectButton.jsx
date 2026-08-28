@@ -1,75 +1,110 @@
 import { useEffect, useState } from 'react';
+import api from '../services/api';
+import { useToast } from '../context/ToastContext';
 
-export function ConnectButton({ targetUserId, initialStatus = 'none', onChange, token }) {
+export function ConnectButton({ targetUserId, targetUser, initialStatus = 'none', onChange, size }) {
+  const resolvedId = (targetUserId?._id || targetUserId || targetUser?._id)?.toString();
   const [status, setStatus] = useState(initialStatus);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
-
-  const effectiveToken = token || (typeof localStorage !== 'undefined' && localStorage.getItem('token')) || '';
+  const { showToast } = useToast?.() || {};
 
   useEffect(() => {
-    setStatus(initialStatus);
-  }, [initialStatus]);
+    let isMounted = true;
+    if (!resolvedId) return;
 
-  async function call(method, url, body) {
+    if (initialStatus && initialStatus !== 'none') {
+      setStatus(initialStatus);
+      return;
+    }
+
+    // Automatically resolve live connection status
+    api.get(`/connections/status/${resolvedId}`)
+      .then((res) => {
+        if (isMounted && res.data?.status) {
+          setStatus(res.data.status);
+        }
+      })
+      .catch((e) => {
+        console.warn('Connection status check fallback:', e);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [resolvedId, initialStatus]);
+
+  if (!resolvedId) return null;
+
+  const handleAction = async () => {
+    if (busy || status === 'connected' || status === 'pending_out' || status === 'blocked') return;
     setBusy(true);
     setErr(null);
+
     try {
-      const r = await fetch(url, {
-        method,
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${effectiveToken}`
-        },
-        body: body ? JSON.stringify(body) : undefined,
-      });
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      const data = await r.json().catch(() => ({}));
-      const newStatus = translateStatus(data.status, method, url);
-      setStatus(newStatus);
-      onChange?.(data);
+      if (status === 'none') {
+        const res = await api.post('/connections', {
+          recipientId: resolvedId,
+          message: "Hi! Let's connect on NexusEdu."
+        });
+        setStatus('pending_out');
+        showToast?.({
+          type: 'success',
+          title: 'Request Sent',
+          message: 'Connection request dispatched successfully!'
+        });
+        onChange?.(res.data);
+      } else if (status === 'pending_in') {
+        const res = await api.post(`/connections/${resolvedId}/accept`);
+        setStatus('connected');
+        showToast?.({
+          type: 'success',
+          title: 'Connected',
+          message: 'You are now connected!'
+        });
+        onChange?.(res.data);
+      }
     } catch (e) {
-      setErr(e.message);
+      console.error('Connection action error:', e);
+      const msg = e.response?.data?.message || e.response?.data?.error || e.message;
+      setErr(msg);
+      showToast?.({
+        type: 'error',
+        title: 'Connection Error',
+        message: msg
+      });
     } finally {
       setBusy(false);
     }
-  }
-
-  function translateStatus(apiStatus, method, url) {
-    if (url.endsWith('/accept')) return 'connected';
-    if (apiStatus === 'accepted') return 'connected';
-    if (apiStatus === 'pending') return 'pending_out';
-    return 'none';
-  }
+  };
 
   const label = {
     connected: '✓ Connected',
     pending_out: '⏳ Request Sent',
-    pending_in: '✓ Accept',
+    pending_in: '✓ Accept Request',
     blocked: '🚫 Blocked',
-    none: '+ Connect',
+    none: '+ Connect'
   }[status] || '+ Connect';
 
   return (
     <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', gap: '0.2rem' }}>
       <button
         type="button"
-        className={`btn btn-xs connect-btn connect-${status} ${status === 'connected' ? 'btn-primary' : 'btn-outline'}`}
+        className={`btn ${size ? 'btn-' + size : 'btn-sm'} connect-btn connect-${status} ${status === 'connected' ? 'btn-outline' : status === 'pending_in' ? 'btn-primary' : 'btn-primary'}`}
         disabled={busy || status === 'connected' || status === 'pending_out' || status === 'blocked'}
-        aria-label={`${label} (user ${targetUserId})`}
-        onClick={() => {
-          if (status === 'none') call('POST', '/api/connections', { recipientId: targetUserId, message: "Hi! Let's connect." });
-          else if (status === 'pending_in') call('POST', `/api/connections/${targetUserId}/accept`);
-        }}
+        aria-label={`${label} (user ${resolvedId})`}
+        onClick={handleAction}
         style={{
           borderRadius: '999px',
-          fontWeight: 600,
+          fontWeight: 700,
           letterSpacing: '0.02em',
           cursor: (status === 'connected' || status === 'pending_out' || status === 'blocked') ? 'default' : 'pointer',
-          opacity: (status === 'connected' || status === 'pending_out') ? 0.9 : 1
+          opacity: (status === 'connected' || status === 'pending_out') ? 0.9 : 1,
+          borderColor: status === 'connected' ? '#10b981' : undefined,
+          color: status === 'connected' ? '#10b981' : undefined
         }}
       >
-        {label}
+        {busy ? '⏳ Updating...' : label}
       </button>
       {err && <span role="alert" className="connect-error" style={{ color: 'var(--accent-rose, #f43f5e)', fontSize: '0.75rem' }}>{err}</span>}
     </div>

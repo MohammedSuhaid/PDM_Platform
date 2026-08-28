@@ -20,6 +20,12 @@ export default function UserTimelinePage() {
   const [connections, setConnections] = useState({ accepted: [], pendingReceived: [], pendingSent: [] });
   const [loading, setLoading] = useState(true);
 
+  // Quick Post State
+  const [quickContent, setQuickContent] = useState('');
+  const [quickTopic, setQuickTopic] = useState('General');
+  const [quickVisibility, setQuickVisibility] = useState('public');
+  const [creatingPost, setCreatingPost] = useState(false);
+
   // Profile Edit State
   const [name, setName] = useState('');
   const [bio, setBio] = useState('');
@@ -79,6 +85,55 @@ export default function UserTimelinePage() {
         title: 'Update Failed',
         message: 'Failed to update connection'
       });
+    }
+  };
+
+  const handleCancelSentRequest = async (recipientId) => {
+    try {
+      await api.delete(`/connections/${recipientId}`);
+      fetchTimelineData();
+      showToast({
+        type: 'info',
+        title: 'Request Cancelled',
+        message: 'Connection request was withdrawn.'
+      });
+    } catch (err) {
+      console.error('Error cancelling request:', err);
+      showToast({
+        type: 'error',
+        title: 'Failed',
+        message: 'Could not cancel request'
+      });
+    }
+  };
+
+  const handleCreateTimelinePost = async (e) => {
+    e.preventDefault();
+    if (!quickContent.trim()) return;
+    try {
+      setCreatingPost(true);
+      await api.post('/posts', {
+        content: quickContent.trim(),
+        topic: quickTopic,
+        visibility: quickVisibility,
+        postType: 'post'
+      });
+      setQuickContent('');
+      await fetchTimelineData();
+      showToast({
+        type: 'success',
+        title: '🚀 Post Published',
+        message: 'Your timeline has been updated!'
+      });
+    } catch (err) {
+      console.error('Error creating timeline post:', err);
+      showToast({
+        type: 'error',
+        title: 'Failed',
+        message: err.response?.data?.message || 'Could not create post'
+      });
+    } finally {
+      setCreatingPost(false);
     }
   };
 
@@ -223,6 +278,48 @@ export default function UserTimelinePage() {
       {/* Tab 1: Posts & Activity */}
       {activeTab === 'posts' && (
         <div>
+          {/* Quick Post Authoring on Timeline */}
+          <div className="card" style={{ marginBottom: '1.25rem' }}>
+            <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.75rem' }}>✍️ Share an Update to Your Timeline</h3>
+            <form onSubmit={handleCreateTimelinePost}>
+              <textarea
+                className="textarea"
+                rows={2}
+                placeholder="What's new in your study journey today?"
+                value={quickContent}
+                onChange={(e) => setQuickContent(e.target.value)}
+                style={{ marginBottom: '0.75rem' }}
+              />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+                <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                  <select
+                    className="select"
+                    style={{ width: 'auto', padding: '0.35rem 0.75rem', fontSize: '0.85rem' }}
+                    value={quickTopic}
+                    onChange={(e) => setQuickTopic(e.target.value)}
+                  >
+                    {['General', 'JavaScript', 'Python', 'React', 'Algorithms', 'Machine Learning', 'System Design'].map((t) => (
+                      <option key={t} value={t}>{t}</option>
+                    ))}
+                  </select>
+                  <select
+                    className="select"
+                    style={{ width: 'auto', padding: '0.35rem 0.75rem', fontSize: '0.85rem' }}
+                    value={quickVisibility}
+                    onChange={(e) => setQuickVisibility(e.target.value)}
+                    title="Visibility"
+                  >
+                    <option value="public">🌐 Public</option>
+                    <option value="private">🔒 Private</option>
+                  </select>
+                </div>
+                <button type="submit" className="btn btn-primary btn-sm" disabled={creatingPost}>
+                  {creatingPost ? 'Posting...' : '🚀 Post to Timeline'}
+                </button>
+              </div>
+            </form>
+          </div>
+
           {loading ? (
             <p style={{ color: 'var(--text-muted)' }}>Loading your activity timeline...</p>
           ) : timelinePosts.length === 0 ? (
@@ -236,8 +333,11 @@ export default function UserTimelinePage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               {timelinePosts.map((post) => (
                 <div key={post._id} className="card">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                    <span className="badge badge-primary">{post.postType === 'shared' ? '🚀 Shared Post' : `📝 ${post.topic}`}</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', alignItems: 'center' }}>
+                    <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                      <span className="badge badge-primary">{post.postType === 'shared' ? '🚀 Shared Post' : `📝 ${post.topic}`}</span>
+                      <span className="badge badge-subtle" style={{ fontSize: '0.65rem' }}>{post.visibility === 'private' ? '🔒 Private' : '🌐 Public'}</span>
+                    </div>
                     <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{new Date(post.createdAt).toLocaleDateString()}</span>
                   </div>
 
@@ -304,6 +404,41 @@ export default function UserTimelinePage() {
                       <button type="button" className="btn btn-primary btn-xs" onClick={() => handleRespondConnection(c._id, 'accepted')}>Accept</button>
                       <button type="button" className="btn btn-outline btn-xs" onClick={() => handleRespondConnection(c._id, 'declined')}>Decline</button>
                     </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Outgoing Sent Requests */}
+          {(connections.pendingSent || []).length > 0 && (
+            <div className="card">
+              <h3 style={{ fontSize: '1.1rem', marginBottom: '1rem', color: 'var(--accent-blue, #3b82f6)' }}>
+                📤 Sent Connection Requests ({connections.pendingSent.length})
+              </h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                {connections.pendingSent.map((c) => (
+                  <div key={c._id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--bg-subtle)', padding: '0.75rem', borderRadius: '8px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                      {c.recipient?.avatar ? (
+                        <img src={c.recipient.avatar} alt={c.recipient.name} style={{ width: '36px', height: '36px', borderRadius: '50%' }} />
+                      ) : (
+                        <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: '#6366f1', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, color: '#fff' }}>
+                          {getUserInitials(c.recipient?.name)}
+                        </div>
+                      )}
+                      <div>
+                        <p style={{ fontWeight: 700, fontSize: '0.9rem' }}>{c.recipient?.name}</p>
+                        <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Status: ⏳ Waiting for peer to accept</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-xs"
+                      onClick={() => handleCancelSentRequest(c.recipient?._id || c.recipient)}
+                    >
+                      ✕ Cancel
+                    </button>
                   </div>
                 ))}
               </div>

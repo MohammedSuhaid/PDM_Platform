@@ -44,3 +44,52 @@ export const createJoint = async (req, res, next) => {
     next(error);
   }
 };
+
+export const rateSession = async (req, res, next) => {
+  try {
+    const { processSessionRating } = await import('../services/reputationService.js');
+    const result = await processSessionRating(
+      req.params.id,
+      req.user._id,
+      req.body.targetUserId,
+      req.body
+    );
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const inviteStudents = async (req, res, next) => {
+  try {
+    const studentIds = req.body.studentIds || (req.body.studentId ? [req.body.studentId] : []);
+    const session = await tutoringService.inviteStudentsToSession(req.params.id, req.user._id, studentIds);
+    res.json(session);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const toggleAvailability = async (req, res, next) => {
+  try {
+    const result = await tutoringService.setTutorSessionAvailability(
+      req.user._id,
+      req.body.isAcceptingSessions
+    );
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getAvailability = async (req, res, next) => {
+  try {
+    const User = (await import('../models/User.js')).default;
+    const user = await User.findById(req.user._id).select('isAcceptingSessions');
+    res.json({ isAcceptingSessions: user?.isAcceptingSessions !== false });
+  } catch (error) {
+    next(error);
+  }
+};
+
+

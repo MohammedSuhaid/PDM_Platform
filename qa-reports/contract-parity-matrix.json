@@ -1,0 +1,905 @@
+{
+  "totalBackendEndpoints": 93,
+  "totalFrontendCalls": 57,
+  "backendEndpoints": [
+    {
+      "method": "GET",
+      "path": "/healthz/liveness",
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/healthz/readiness",
+      "auth": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/health",
+      "auth": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/flag/:id",
+      "auth": true,
+      "file": "backend/src/routes/adminRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/moderation-queue",
+      "auth": true,
+      "file": "backend/src/routes/adminRoutes.js"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/admin/moderate/:id",
+      "auth": true,
+      "file": "backend/src/routes/adminRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/analytics/metrics",
+      "auth": true,
+      "file": "backend/src/routes/analyticsRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/analytics/export-gdpr",
+      "auth": true,
+      "file": "backend/src/routes/analyticsRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/register",
+      "auth": false,
+      "file": "backend/src/routes/authRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth": false,
+      "file": "backend/src/routes/authRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/refresh",
+      "auth": false,
+      "file": "backend/src/routes/authRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/request-reset",
+      "auth": false,
+      "file": "backend/src/routes/authRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/reset-password",
+      "auth": false,
+      "file": "backend/src/routes/authRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "auth": true,
+      "file": "backend/src/routes/authRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/connections",
+      "auth": true,
+      "file": "backend/src/routes/connectionRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/connections/request",
+      "auth": true,
+      "file": "backend/src/routes/connectionRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/connections",
+      "auth": true,
+      "file": "backend/src/routes/connectionRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/connections/my",
+      "auth": true,
+      "file": "backend/src/routes/connectionRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/connections/pending",
+      "auth": true,
+      "file": "backend/src/routes/connectionRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/connections/suggestions",
+      "auth": true,
+      "file": "backend/src/routes/connectionRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/connections/status/:userId",
+      "auth": true,
+      "file": "backend/src/routes/connectionRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/connections/:userId/accept",
+      "auth": true,
+      "file": "backend/src/routes/connectionRoutes.js"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/connections/:userId/accept",
+      "auth": true,
+      "file": "backend/src/routes/connectionRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/connections/:userId/reject",
+      "auth": true,
+      "file": "backend/src/routes/connectionRoutes.js"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/connections/:userId/reject",
+      "auth": true,
+      "file": "backend/src/routes/connectionRoutes.js"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/connections/respond/:id",
+      "auth": true,
+      "file": "backend/src/routes/connectionRoutes.js"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/connections/:id/respond",
+      "auth": true,
+      "file": "backend/src/routes/connectionRoutes.js"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/connections/:userId",
+      "auth": true,
+      "file": "backend/src/routes/connectionRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/exams",
+      "auth": true,
+      "file": "backend/src/routes/examRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/exams",
+      "auth": true,
+      "file": "backend/src/routes/examRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/exams/:id",
+      "auth": true,
+      "file": "backend/src/routes/examRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/exams/:id/infraction",
+      "auth": true,
+      "file": "backend/src/routes/examRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/exams/:id/infractions",
+      "auth": true,
+      "file": "backend/src/routes/examRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/exams/:id/submit",
+      "auth": true,
+      "file": "backend/src/routes/examRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/explanations",
+      "auth": false,
+      "file": "backend/src/routes/explanationRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/explanations",
+      "auth": true,
+      "file": "backend/src/routes/explanationRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/explanations/bookmarks/my",
+      "auth": true,
+      "file": "backend/src/routes/explanationRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/explanations/:explanationId/bookmark",
+      "auth": true,
+      "file": "backend/src/routes/explanationRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/explanations/:explanationId/rate",
+      "auth": true,
+      "file": "backend/src/routes/explanationRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/explanations/:id/rate",
+      "auth": true,
+      "file": "backend/src/routes/explanationRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/explanations/:explanationId/ratings",
+      "auth": false,
+      "file": "backend/src/routes/explanationRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/explanations/:id",
+      "auth": false,
+      "file": "backend/src/routes/explanationRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/explanations/:id/summary",
+      "auth": false,
+      "file": "backend/src/routes/explanationRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/explanations/:id/quiz",
+      "auth": false,
+      "file": "backend/src/routes/explanationRoutes.js"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/explanations/:id",
+      "auth": true,
+      "file": "backend/src/routes/explanationRoutes.js"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/explanations/:id",
+      "auth": true,
+      "file": "backend/src/routes/explanationRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/messages",
+      "auth": true,
+      "file": "backend/src/routes/messageRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations",
+      "auth": true,
+      "file": "backend/src/routes/messageRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/messages/my",
+      "auth": true,
+      "file": "backend/src/routes/messageRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/my",
+      "auth": true,
+      "file": "backend/src/routes/messageRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/messages/conversations/my",
+      "auth": true,
+      "file": "backend/src/routes/messageRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/conversations/my",
+      "auth": true,
+      "file": "backend/src/routes/messageRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/messages",
+      "auth": true,
+      "file": "backend/src/routes/messageRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/conversations",
+      "auth": true,
+      "file": "backend/src/routes/messageRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/messages/conversations",
+      "auth": true,
+      "file": "backend/src/routes/messageRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/conversations/conversations",
+      "auth": true,
+      "file": "backend/src/routes/messageRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/messages/group",
+      "auth": true,
+      "file": "backend/src/routes/messageRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/conversations/group",
+      "auth": true,
+      "file": "backend/src/routes/messageRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/messages/conversations/group",
+      "auth": true,
+      "file": "backend/src/routes/messageRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/conversations/conversations/group",
+      "auth": true,
+      "file": "backend/src/routes/messageRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/messages/:conversationId/messages",
+      "auth": true,
+      "file": "backend/src/routes/messageRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/:conversationId/messages",
+      "auth": true,
+      "file": "backend/src/routes/messageRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/messages/conversations/:conversationId/messages",
+      "auth": true,
+      "file": "backend/src/routes/messageRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/conversations/conversations/:conversationId/messages",
+      "auth": true,
+      "file": "backend/src/routes/messageRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/messages/:conversationId/messages",
+      "auth": true,
+      "file": "backend/src/routes/messageRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/conversations/:conversationId/messages",
+      "auth": true,
+      "file": "backend/src/routes/messageRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/messages/conversations/:conversationId/messages",
+      "auth": true,
+      "file": "backend/src/routes/messageRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/conversations/conversations/:conversationId/messages",
+      "auth": true,
+      "file": "backend/src/routes/messageRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/posts/feed",
+      "auth": false,
+      "file": "backend/src/routes/postRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/posts/reels",
+      "auth": false,
+      "file": "backend/src/routes/postRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/posts",
+      "auth": true,
+      "file": "backend/src/routes/postRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/posts/media/upload",
+      "auth": true,
+      "file": "backend/src/routes/postRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/posts/:id/like",
+      "auth": true,
+      "file": "backend/src/routes/postRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/posts/:id/comment",
+      "auth": true,
+      "file": "backend/src/routes/postRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/posts/:id/comments",
+      "auth": true,
+      "file": "backend/src/routes/postRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/posts/:id/share",
+      "auth": true,
+      "file": "backend/src/routes/postRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/posts/timeline/my",
+      "auth": true,
+      "file": "backend/src/routes/postRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/tokens/transfer",
+      "auth": true,
+      "file": "backend/src/routes/tokenRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/tokens/purchase",
+      "auth": true,
+      "file": "backend/src/routes/tokenRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/tokens/history",
+      "auth": true,
+      "file": "backend/src/routes/tokenRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/tutoring/matches",
+      "auth": true,
+      "file": "backend/src/routes/tutoringRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/tutoring/request",
+      "auth": true,
+      "file": "backend/src/routes/tutoringRoutes.js"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/tutoring/sessions/:id/status",
+      "auth": true,
+      "file": "backend/src/routes/tutoringRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/tutoring/sessions/:id/rate",
+      "auth": true,
+      "file": "backend/src/routes/tutoringRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/tutoring/sessions",
+      "auth": true,
+      "file": "backend/src/routes/tutoringRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/tutoring/sessions/my",
+      "auth": true,
+      "file": "backend/src/routes/tutoringRoutes.js"
+    },
+    {
+      "method": "POST",
+      "path": "/api/tutoring/sessions/:sessionId/joint-explanation",
+      "auth": true,
+      "file": "backend/src/routes/tutoringRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/users/me",
+      "auth": true,
+      "file": "backend/src/routes/userRoutes.js"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/users/me",
+      "auth": true,
+      "file": "backend/src/routes/userRoutes.js"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/users/me/avatar",
+      "auth": true,
+      "file": "backend/src/routes/userRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/users/skill-swap",
+      "auth": false,
+      "file": "backend/src/routes/userRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/users/discovery",
+      "auth": false,
+      "file": "backend/src/routes/userRoutes.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/users/:id",
+      "auth": false,
+      "file": "backend/src/routes/userRoutes.js"
+    }
+  ],
+  "frontendCalls": [
+    {
+      "method": "FETCH",
+      "path": "/api/users/me/avatar",
+      "rawUrl": "/api/users/me/avatar",
+      "file": "frontend/src/components/AvatarPicker.jsx"
+    },
+    {
+      "method": "POST",
+      "path": "/connections/request",
+      "rawUrl": "/connections/request",
+      "file": "frontend/src/components/ConnectRoleModal.jsx"
+    },
+    {
+      "method": "POST",
+      "path": "/messages/conversations/group",
+      "rawUrl": "/messages/conversations/group",
+      "file": "frontend/src/components/CreateGroupChatModal.jsx"
+    },
+    {
+      "method": "POST",
+      "path": "/posts/media/upload",
+      "rawUrl": "/posts/media/upload",
+      "file": "frontend/src/components/MediaUploader.jsx"
+    },
+    {
+      "method": "PUT",
+      "path": "/users/me",
+      "rawUrl": "/users/me",
+      "file": "frontend/src/components/OnboardingTopicModal.jsx"
+    },
+    {
+      "method": "POST",
+      "path": "/tutoring/sessions/:id/rate",
+      "rawUrl": "/tutoring/sessions/${session._id}/rate",
+      "file": "frontend/src/components/PostSessionModal.jsx"
+    },
+    {
+      "method": "POST",
+      "path": "/posts/:id/share",
+      "rawUrl": "/posts/${post._id}/share",
+      "file": "frontend/src/components/ShareModal.jsx"
+    },
+    {
+      "method": "GET",
+      "path": "/auth/me",
+      "rawUrl": "/auth/me",
+      "file": "frontend/src/context/AuthContext.jsx"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "rawUrl": "/auth/login",
+      "file": "frontend/src/context/AuthContext.jsx"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/register",
+      "rawUrl": "/auth/register",
+      "file": "frontend/src/context/AuthContext.jsx"
+    },
+    {
+      "method": "GET",
+      "path": "/admin/moderation-queue",
+      "rawUrl": "/admin/moderation-queue",
+      "file": "frontend/src/pages/AdminModerationPage.jsx"
+    },
+    {
+      "method": "PUT",
+      "path": "/admin/moderate/:id",
+      "rawUrl": "/admin/moderate/${id}",
+      "file": "frontend/src/pages/AdminModerationPage.jsx"
+    },
+    {
+      "method": "GET",
+      "path": "/analytics/metrics",
+      "rawUrl": "/analytics/metrics",
+      "file": "frontend/src/pages/AnalyticsDashboardPage.jsx"
+    },
+    {
+      "method": "GET",
+      "path": "/analytics/export-gdpr",
+      "rawUrl": "/analytics/export-gdpr",
+      "file": "frontend/src/pages/AnalyticsDashboardPage.jsx"
+    },
+    {
+      "method": "GET",
+      "path": "/explanations",
+      "rawUrl": "/explanations",
+      "file": "frontend/src/pages/BrowsePage.jsx"
+    },
+    {
+      "method": "GET",
+      "path": "/explanations/:id/summary",
+      "rawUrl": "/explanations/${id}/summary",
+      "file": "frontend/src/pages/BrowsePage.jsx"
+    },
+    {
+      "method": "GET",
+      "path": "/explanations/:id/quiz",
+      "rawUrl": "/explanations/${id}/quiz",
+      "file": "frontend/src/pages/BrowsePage.jsx"
+    },
+    {
+      "method": "PUT",
+      "path": "/explanations/:id",
+      "rawUrl": "/explanations/${authorForm.id}",
+      "file": "frontend/src/pages/BrowsePage.jsx"
+    },
+    {
+      "method": "POST",
+      "path": "/explanations",
+      "rawUrl": "/explanations",
+      "file": "frontend/src/pages/BrowsePage.jsx"
+    },
+    {
+      "method": "DELETE",
+      "path": "/explanations/:id",
+      "rawUrl": "/explanations/${id}",
+      "file": "frontend/src/pages/BrowsePage.jsx"
+    },
+    {
+      "method": "POST",
+      "path": "/explanations/:id/rate",
+      "rawUrl": "/explanations/${reviewModal._id}/rate",
+      "file": "frontend/src/pages/BrowsePage.jsx"
+    },
+    {
+      "method": "GET",
+      "path": "/exams",
+      "rawUrl": "/exams",
+      "file": "frontend/src/pages/ExamPage.jsx"
+    },
+    {
+      "method": "POST",
+      "path": "/exams",
+      "rawUrl": "/exams",
+      "file": "frontend/src/pages/ExamPage.jsx"
+    },
+    {
+      "method": "GET",
+      "path": "/exams",
+      "rawUrl": "/exams",
+      "file": "frontend/src/pages/InvigilatorDashboardPage.jsx"
+    },
+    {
+      "method": "GET",
+      "path": "/exams/:id",
+      "rawUrl": "/exams/${examId}",
+      "file": "frontend/src/pages/InvigilatorDashboardPage.jsx"
+    },
+    {
+      "method": "POST",
+      "path": "/exams",
+      "rawUrl": "/exams",
+      "file": "frontend/src/pages/InvigilatorDashboardPage.jsx"
+    },
+    {
+      "method": "POST",
+      "path": "/exams/:id/infraction",
+      "rawUrl": "/exams/${id}/infraction",
+      "file": "frontend/src/pages/LiveExamRoomPage.jsx"
+    },
+    {
+      "method": "GET",
+      "path": "/exams/:id",
+      "rawUrl": "/exams/${id}",
+      "file": "frontend/src/pages/LiveExamRoomPage.jsx"
+    },
+    {
+      "method": "POST",
+      "path": "/exams/:id/submit",
+      "rawUrl": "/exams/${id}/submit",
+      "file": "frontend/src/pages/LiveExamRoomPage.jsx"
+    },
+    {
+      "method": "GET",
+      "path": "/messages/conversations/my",
+      "rawUrl": "/messages/conversations/my",
+      "file": "frontend/src/pages/MessagingPage.jsx"
+    },
+    {
+      "method": "GET",
+      "path": "/messages/conversations/:id/messages",
+      "rawUrl": "/messages/conversations/${convId}/messages",
+      "file": "frontend/src/pages/MessagingPage.jsx"
+    },
+    {
+      "method": "POST",
+      "path": "/messages/conversations/:id/messages",
+      "rawUrl": "/messages/conversations/${activeConv._id}/messages",
+      "file": "frontend/src/pages/MessagingPage.jsx"
+    },
+    {
+      "method": "GET",
+      "path": "/connections/my",
+      "rawUrl": "/connections/my",
+      "file": "frontend/src/pages/NetworkPage.jsx"
+    },
+    {
+      "method": "GET",
+      "path": "/connections/suggestions",
+      "rawUrl": "/connections/suggestions?limit=10",
+      "file": "frontend/src/pages/NetworkPage.jsx"
+    },
+    {
+      "method": "POST",
+      "path": "/connections/:id/accept",
+      "rawUrl": "/connections/${userId}/accept",
+      "file": "frontend/src/pages/NetworkPage.jsx"
+    },
+    {
+      "method": "POST",
+      "path": "/connections/:id/reject",
+      "rawUrl": "/connections/${userId}/reject",
+      "file": "frontend/src/pages/NetworkPage.jsx"
+    },
+    {
+      "method": "POST",
+      "path": "/messages/conversations",
+      "rawUrl": "/messages/conversations",
+      "file": "frontend/src/pages/NetworkPage.jsx"
+    },
+    {
+      "method": "POST",
+      "path": "/tokens/purchase",
+      "rawUrl": "/tokens/purchase",
+      "file": "frontend/src/pages/PrivilegeShopPage.jsx"
+    },
+    {
+      "method": "GET",
+      "path": "/users/:id",
+      "rawUrl": "/users/${id}",
+      "file": "frontend/src/pages/PublicProfilePage.jsx"
+    },
+    {
+      "method": "POST",
+      "path": "/posts/:id/like",
+      "rawUrl": "/posts/${reelId}/like",
+      "file": "frontend/src/pages/ReelsPage.jsx"
+    },
+    {
+      "method": "POST",
+      "path": "/posts/:id/comment",
+      "rawUrl": "/posts/${reelId}/comment",
+      "file": "frontend/src/pages/ReelsPage.jsx"
+    },
+    {
+      "method": "POST",
+      "path": "/posts",
+      "rawUrl": "/posts",
+      "file": "frontend/src/pages/ReelsPage.jsx"
+    },
+    {
+      "method": "GET",
+      "path": "/tutoring/sessions",
+      "rawUrl": "/tutoring/sessions",
+      "file": "frontend/src/pages/SessionCalendarPage.jsx"
+    },
+    {
+      "method": "PUT",
+      "path": "/tutoring/sessions/:id/status",
+      "rawUrl": "/tutoring/sessions/${sessionId}/status",
+      "file": "frontend/src/pages/SessionCalendarPage.jsx"
+    },
+    {
+      "method": "GET",
+      "path": "/connections/suggestions",
+      "rawUrl": "/connections/suggestions?limit=4",
+      "file": "frontend/src/pages/SocialFeedPage.jsx"
+    },
+    {
+      "method": "POST",
+      "path": "/posts",
+      "rawUrl": "/posts",
+      "file": "frontend/src/pages/SocialFeedPage.jsx"
+    },
+    {
+      "method": "POST",
+      "path": "/posts/:id/like",
+      "rawUrl": "/posts/${postId}/like",
+      "file": "frontend/src/pages/SocialFeedPage.jsx"
+    },
+    {
+      "method": "POST",
+      "path": "/posts/:id/comment",
+      "rawUrl": "/posts/${postId}/comment",
+      "file": "frontend/src/pages/SocialFeedPage.jsx"
+    },
+    {
+      "method": "GET",
+      "path": "/users/discovery",
+      "rawUrl": "/users/discovery?${params.toString()}",
+      "file": "frontend/src/pages/TutoringDiscoveryPage.jsx"
+    },
+    {
+      "method": "POST",
+      "path": "/tutoring/request",
+      "rawUrl": "/tutoring/request",
+      "file": "frontend/src/pages/TutoringDiscoveryPage.jsx"
+    },
+    {
+      "method": "GET",
+      "path": "/tutoring/matches",
+      "rawUrl": "/tutoring/matches?skill=${encodeURIComponent(skill)}",
+      "file": "frontend/src/pages/TutoringPage.jsx"
+    },
+    {
+      "method": "POST",
+      "path": "/tutoring/request",
+      "rawUrl": "/tutoring/request",
+      "file": "frontend/src/pages/TutoringPage.jsx"
+    },
+    {
+      "method": "GET",
+      "path": "/posts/timeline/my",
+      "rawUrl": "/posts/timeline/my",
+      "file": "frontend/src/pages/UserTimelinePage.jsx"
+    },
+    {
+      "method": "GET",
+      "path": "/connections/my",
+      "rawUrl": "/connections/my",
+      "file": "frontend/src/pages/UserTimelinePage.jsx"
+    },
+    {
+      "method": "PUT",
+      "path": "/connections/:id/respond",
+      "rawUrl": "/connections/${connectionId}/respond",
+      "file": "frontend/src/pages/UserTimelinePage.jsx"
+    },
+    {
+      "method": "POST",
+      "path": "/messages/conversations",
+      "rawUrl": "/messages/conversations",
+      "file": "frontend/src/pages/UserTimelinePage.jsx"
+    },
+    {
+      "method": "PUT",
+      "path": "/users/me",
+      "rawUrl": "/users/me",
+      "file": "frontend/src/pages/UserTimelinePage.jsx"
+    }
+  ]
+}

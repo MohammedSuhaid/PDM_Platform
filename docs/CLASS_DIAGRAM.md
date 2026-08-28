@@ -203,12 +203,15 @@ classDiagram
         +String title
         +String description
         +ObjectId supervisor
+        +ObjectId[] invigilators
         +Number durationMinutes
         +ExamQuestion[] questions
         +ExamineeRecord[] examinees
         +Date startTime
         +Date endTime
         +Boolean isPublished
+        +Boolean isLaunched
+        +Date launchedAt
         +Date createdAt
     }
 
@@ -217,6 +220,9 @@ classDiagram
         +String type
         +String[] options
         +String correctAnswer
+        +String starterCode
+        +String language
+        +String prompt
         +Number points
     }
 
@@ -224,6 +230,10 @@ classDiagram
         +ObjectId user
         +String status
         +Number score
+        +Number grade
+        +String feedback
+        +Date gradedAt
+        +ObjectId gradedBy
         +Number infractionCount
         +Infraction[] infractions
         +ExamineeAnswer[] answers
@@ -274,6 +284,20 @@ classDiagram
         +String[] keywords
     }
 
+    class Notification {
+        +ObjectId _id
+        +ObjectId recipient
+        +ObjectId sender
+        +String type
+        +String title
+        +String message
+        +ObjectId entityId
+        +String entityType
+        +String url
+        +Boolean read
+        +Date createdAt
+    }
+
     %% ==========================================
     %% RELATIONSHIPS & ASSOCIATIONS
     %% ==========================================
@@ -320,6 +344,7 @@ classDiagram
     User "1" -- "0..*" SkillPointTransaction : transfers to
     
     User "1" -- "0..*" Report : files (reporter)
+    User "1" -- "0..*" Notification : receives
 ```
 
 ---
@@ -336,3 +361,4 @@ classDiagram
 | **Examination & Proctoring** | `Exam`, `ExamQuestion`, `ExamineeRecord` | `User` (1) ↔ `Exam` (0..\*) (supervisor)<br>`Exam` (1) ↔ `ExamineeRecord` (0..\*) | Synchronized countdown clock. Real-time infraction dispatch for tab switches and camera disconnects. |
 | **Economy & Ledger** | `SkillPointTransaction` | `User` (1) ↔ `SkillPointTransaction` (0..\*) | Cryptographic HMAC-SHA256 signature auditing every token debit and credit. |
 | **Governance & Quality** | `Report`, `Taxonomy` | `User` (1) ↔ `Report` (0..\*) | Content moderation queue with resolution tracking and admin auditing. |
+| **Real-Time Notification Engine** | `Notification` | `User` (1) ↔ `Notification` (0..\*) | Compound index on `(recipient, read, createdAt)`. Real-time WebSocket relay. Automatic self-notification suppression. |

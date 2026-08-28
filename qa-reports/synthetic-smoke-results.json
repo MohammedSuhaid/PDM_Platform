@@ -1,0 +1,792 @@
+{
+  "timestamp": "2026-08-27T15:16:54.375Z",
+  "total": 52,
+  "passedCount": 52,
+  "failedCount": 0,
+  "results": [
+    {
+      "id": "SYS-01",
+      "name": "Liveness Probe",
+      "method": "GET",
+      "url": "/healthz/liveness",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 12,
+      "payloadSent": "none",
+      "notes": "",
+      "responseSnippet": "{\"status\":\"alive\",\"uptime\":0.5911303}"
+    },
+    {
+      "id": "SYS-02",
+      "name": "Readiness Probe",
+      "method": "GET",
+      "url": "/healthz/readiness",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 8,
+      "payloadSent": "none",
+      "notes": "",
+      "responseSnippet": "{\"status\":\"ready\",\"database\":\"connected\"}"
+    },
+    {
+      "id": "SYS-03",
+      "name": "API Health Check",
+      "method": "GET",
+      "url": "/api/health",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 9,
+      "payloadSent": "none",
+      "notes": "",
+      "responseSnippet": "{\"status\":\"ok\",\"service\":\"NexusEdu API\",\"time\":\"2026-08-27T15:16:54.015Z\"}"
+    },
+    {
+      "id": "AUTH-01",
+      "name": "Register with empty body (Validation check)",
+      "method": "POST",
+      "url": "/api/auth/register",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "passed": true,
+      "durationMs": 8,
+      "payloadSent": "{}",
+      "notes": "Must reject missing fields with 400, not 500",
+      "responseSnippet": "{\"message\":\"Email and password must be valid strings\",\"stack\":\"Error: Email and password must be val"
+    },
+    {
+      "id": "AUTH-02",
+      "name": "Register valid student user",
+      "method": "POST",
+      "url": "/api/auth/register",
+      "status": 201,
+      "expected": [
+        201
+      ],
+      "passed": true,
+      "durationMs": 65,
+      "payloadSent": "{\"name\":\"Alice Student\",\"email\":\"alice.smoke@example.com\",\"password\":\"Password12",
+      "notes": "",
+      "responseSnippet": "{\"user\":{\"name\":\"Alice Student\",\"email\":\"alice.smoke@example.com\",\"password\":\"$2a$10$DEY8esOpuj66ycl"
+    },
+    {
+      "id": "AUTH-03",
+      "name": "Register valid tutor user",
+      "method": "POST",
+      "url": "/api/auth/register",
+      "status": 201,
+      "expected": [
+        201
+      ],
+      "passed": true,
+      "durationMs": 52,
+      "payloadSent": "{\"name\":\"Bob Tutor\",\"email\":\"bob.smoke@example.com\",\"password\":\"Password123!\",\"r",
+      "notes": "",
+      "responseSnippet": "{\"user\":{\"name\":\"Bob Tutor\",\"email\":\"bob.smoke@example.com\",\"password\":\"$2a$10$WBPOTlZyHdmhVct2cKFyK"
+    },
+    {
+      "id": "AUTH-04",
+      "name": "Register valid admin user",
+      "method": "POST",
+      "url": "/api/auth/register",
+      "status": 201,
+      "expected": [
+        201
+      ],
+      "passed": true,
+      "durationMs": 53,
+      "payloadSent": "{\"name\":\"Admin Charlie\",\"email\":\"admin.smoke@example.com\",\"password\":\"Password12",
+      "notes": "",
+      "responseSnippet": "{\"user\":{\"name\":\"Admin Charlie\",\"email\":\"admin.smoke@example.com\",\"password\":\"$2a$10$ajX0zmgAhLVyj7C"
+    },
+    {
+      "id": "AUTH-05",
+      "name": "GET /api/auth/me without token",
+      "method": "GET",
+      "url": "/api/auth/me",
+      "status": 401,
+      "expected": [
+        401
+      ],
+      "passed": true,
+      "durationMs": 2,
+      "payloadSent": "none",
+      "notes": "",
+      "responseSnippet": "{\"message\":\"Not authorized, no token provided\"}"
+    },
+    {
+      "id": "AUTH-06",
+      "name": "GET /api/auth/me with valid token",
+      "method": "GET",
+      "url": "/api/auth/me",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 6,
+      "payloadSent": "none",
+      "notes": "",
+      "responseSnippet": "{\"user\":{\"reputation\":{\"elo\":1200,\"ratingCount\":0,\"badges\":[]},\"_id\":\"6a9054e60749687ca6e9ddc1\",\"nam"
+    },
+    {
+      "id": "USER-01",
+      "name": "GET /api/users/me",
+      "method": "GET",
+      "url": "/api/users/me",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 3,
+      "payloadSent": "none",
+      "notes": "",
+      "responseSnippet": "{\"reputation\":{\"elo\":1200,\"ratingCount\":0,\"badges\":[]},\"_id\":\"6a9054e60749687ca6e9ddc1\",\"name\":\"Alic"
+    },
+    {
+      "id": "USER-02",
+      "name": "PUT /api/users/me (Update profile & skills)",
+      "method": "PUT",
+      "url": "/api/users/me",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 5,
+      "payloadSent": "{\"bio\":\"Expert in Computer Science algorithms\",\"skillsTeach\":[\"Algorithms\",\"Pyth",
+      "notes": "",
+      "responseSnippet": "{\"reputation\":{\"elo\":1200,\"ratingCount\":0,\"badges\":[]},\"_id\":\"6a9054e60749687ca6e9ddc4\",\"name\":\"Bob "
+    },
+    {
+      "id": "USER-03",
+      "name": "GET /api/users/discovery (Tutor filter)",
+      "method": "GET",
+      "url": "/api/users/discovery?role=tutor",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 4,
+      "payloadSent": "none",
+      "notes": "",
+      "responseSnippet": "[{\"reputation\":{\"elo\":1200,\"ratingCount\":0,\"badges\":[]},\"_id\":\"6a9054e60749687ca6e9ddc4\",\"name\":\"Bob"
+    },
+    {
+      "id": "USER-04",
+      "name": "GET /api/users/:id (Public profile)",
+      "method": "GET",
+      "url": "/api/users/6a9054e60749687ca6e9ddc4",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 2,
+      "payloadSent": "none",
+      "notes": "",
+      "responseSnippet": "{\"reputation\":{\"elo\":1200,\"ratingCount\":0,\"badges\":[]},\"_id\":\"6a9054e60749687ca6e9ddc4\",\"name\":\"Bob "
+    },
+    {
+      "id": "CONN-01",
+      "name": "GET /api/connections/my",
+      "method": "GET",
+      "url": "/api/connections/my",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 3,
+      "payloadSent": "none",
+      "notes": "",
+      "responseSnippet": "{\"accepted\":[],\"pendingReceived\":[],\"pendingSent\":[]}"
+    },
+    {
+      "id": "CONN-02",
+      "name": "GET /api/connections/suggestions",
+      "method": "GET",
+      "url": "/api/connections/suggestions",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 4,
+      "payloadSent": "none",
+      "notes": "",
+      "responseSnippet": "[{\"reputation\":{\"elo\":1200,\"ratingCount\":0,\"badges\":[]},\"_id\":\"6a9054e60749687ca6e9ddc4\",\"name\":\"Bob"
+    },
+    {
+      "id": "CONN-03",
+      "name": "POST /api/connections/request (Student -> Tutor)",
+      "method": "POST",
+      "url": "/api/connections/request",
+      "status": 201,
+      "expected": [
+        200,
+        201
+      ],
+      "passed": true,
+      "durationMs": 4,
+      "payloadSent": "{\"recipientId\":\"6a9054e60749687ca6e9ddc4\",\"relationshipRole\":\"Student-Tutor\"}",
+      "notes": "",
+      "responseSnippet": "{\"requester\":\"6a9054e60749687ca6e9ddc1\",\"recipient\":\"6a9054e60749687ca6e9ddc4\",\"status\":\"pending\",\"r"
+    },
+    {
+      "id": "CONN-04",
+      "name": "PUT /api/connections/respond/:id (Registered Backend Route)",
+      "method": "PUT",
+      "url": "/api/connections/respond/6a9054e60749687ca6e9dddb",
+      "status": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "passed": true,
+      "durationMs": 4,
+      "payloadSent": "{\"action\":\"accept\"}",
+      "notes": "",
+      "responseSnippet": "{\"_id\":\"6a9054e60749687ca6e9dddb\",\"requester\":\"6a9054e60749687ca6e9ddc1\",\"recipient\":\"6a9054e6074968"
+    },
+    {
+      "id": "CONN-05",
+      "name": "PUT /api/connections/:id/respond (Client Frontend Call from UserTimelinePage.jsx)",
+      "method": "PUT",
+      "url": "/api/connections/6a9054e60749687ca6e9dddb/respond",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 3,
+      "payloadSent": "{\"action\":\"accept\"}",
+      "notes": "Probes if frontend client route matches backend router",
+      "responseSnippet": "{\"_id\":\"6a9054e60749687ca6e9dddb\",\"requester\":\"6a9054e60749687ca6e9ddc1\",\"recipient\":\"6a9054e6074968"
+    },
+    {
+      "id": "EXP-01",
+      "name": "POST /api/explanations empty body check",
+      "method": "POST",
+      "url": "/api/explanations",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "passed": true,
+      "durationMs": 2,
+      "payloadSent": "{}",
+      "notes": "Validation rejects missing content",
+      "responseSnippet": "{\"message\":\"Title and content are required\"}"
+    },
+    {
+      "id": "EXP-02",
+      "name": "POST /api/explanations valid authoring",
+      "method": "POST",
+      "url": "/api/explanations",
+      "status": 201,
+      "expected": [
+        201
+      ],
+      "passed": true,
+      "durationMs": 6,
+      "payloadSent": "{\"title\":\"Understanding Dijkstra Shortest Path Algorithm\",\"content\":\"Dijkstra al",
+      "notes": "",
+      "responseSnippet": "{\"title\":\"Understanding Dijkstra Shortest Path Algorithm\",\"content\":\"Dijkstra algorithm uses priorit"
+    },
+    {
+      "id": "EXP-03",
+      "name": "GET /api/explanations (Browse)",
+      "method": "GET",
+      "url": "/api/explanations",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 4,
+      "payloadSent": "none",
+      "notes": "",
+      "responseSnippet": "{\"explanations\":[{\"ratingBreakdown\":{\"clarity\":0,\"depth\":0,\"structure\":0},\"_id\":\"6a9054e60749687ca6e"
+    },
+    {
+      "id": "EXP-04",
+      "name": "GET /api/explanations/:id/summary (AI Takeaways)",
+      "method": "GET",
+      "url": "/api/explanations/6a9054e60749687ca6e9dde5/summary",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 3,
+      "payloadSent": "none",
+      "notes": "",
+      "responseSnippet": "{\"explanationId\":\"6a9054e60749687ca6e9dde5\",\"title\":\"Understanding Dijkstra Shortest Path Algorithm\""
+    },
+    {
+      "id": "EXP-05",
+      "name": "GET /api/explanations/:id/quiz (AI Practice Quiz)",
+      "method": "GET",
+      "url": "/api/explanations/6a9054e60749687ca6e9dde5/quiz",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 2,
+      "payloadSent": "none",
+      "notes": "",
+      "responseSnippet": "{\"explanationId\":\"6a9054e60749687ca6e9dde5\",\"title\":\"Practice Quiz: Understanding Dijkstra Shortest "
+    },
+    {
+      "id": "EXP-06",
+      "name": "POST /api/explanations/:id/rate (Multi-criteria review)",
+      "method": "POST",
+      "url": "/api/explanations/6a9054e60749687ca6e9dde5/rate",
+      "status": 200,
+      "expected": [
+        200,
+        201
+      ],
+      "passed": true,
+      "durationMs": 7,
+      "payloadSent": "{\"overallScore\":5,\"rubricScores\":{\"clarity\":5,\"depth\":4,\"structure\":5},\"feedback",
+      "notes": "",
+      "responseSnippet": "{\"rating\":{\"explanation\":\"6a9054e60749687ca6e9dde5\",\"user\":\"6a9054e60749687ca6e9ddc1\",\"overallScore\""
+    },
+    {
+      "id": "EXP-07",
+      "name": "POST /api/explanations/:id/bookmark (Bookmark toggle)",
+      "method": "POST",
+      "url": "/api/explanations/6a9054e60749687ca6e9dde5/bookmark",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 3,
+      "payloadSent": "none",
+      "notes": "",
+      "responseSnippet": "{\"bookmarked\":true}"
+    },
+    {
+      "id": "EXP-08",
+      "name": "GET /api/explanations/bookmarks/my",
+      "method": "GET",
+      "url": "/api/explanations/bookmarks/my",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 4,
+      "payloadSent": "none",
+      "notes": "",
+      "responseSnippet": "[{\"ratingBreakdown\":{\"clarity\":5,\"depth\":4,\"structure\":5},\"_id\":\"6a9054e60749687ca6e9dde5\",\"title\":\""
+    },
+    {
+      "id": "TUTOR-01",
+      "name": "POST /api/tutoring/request (1-on-1 Session)",
+      "method": "POST",
+      "url": "/api/tutoring/request",
+      "status": 201,
+      "expected": [
+        201
+      ],
+      "passed": true,
+      "durationMs": 3,
+      "payloadSent": "{\"tutorId\":\"6a9054e60749687ca6e9ddc4\",\"skill\":\"Algorithms\",\"scheduledTime\":\"2026",
+      "notes": "",
+      "responseSnippet": "{\"tutor\":\"6a9054e60749687ca6e9ddc4\",\"learner\":\"6a9054e60749687ca6e9ddc1\",\"skill\":\"Algorithms\",\"statu"
+    },
+    {
+      "id": "TUTOR-02",
+      "name": "GET /api/tutoring/sessions (Dynamic Calendar Fetch)",
+      "method": "GET",
+      "url": "/api/tutoring/sessions",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 4,
+      "payloadSent": "none",
+      "notes": "",
+      "responseSnippet": "[{\"_id\":\"6a9054e60749687ca6e9de07\",\"tutor\":{\"reputation\":{\"elo\":1230,\"ratingCount\":1,\"badges\":[]},\"_"
+    },
+    {
+      "id": "TUTOR-03",
+      "name": "PUT /api/tutoring/sessions/:id/status (Mark scheduled)",
+      "method": "PUT",
+      "url": "/api/tutoring/sessions/6a9054e60749687ca6e9de07/status",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 3,
+      "payloadSent": "{\"status\":\"scheduled\"}",
+      "notes": "",
+      "responseSnippet": "{\"_id\":\"6a9054e60749687ca6e9de07\",\"tutor\":\"6a9054e60749687ca6e9ddc4\",\"learner\":\"6a9054e60749687ca6e9"
+    },
+    {
+      "id": "TUTOR-04",
+      "name": "PUT /api/tutoring/sessions/:id/status (Mark completed + escrow transfer)",
+      "method": "PUT",
+      "url": "/api/tutoring/sessions/6a9054e60749687ca6e9de07/status",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 6,
+      "payloadSent": "{\"status\":\"completed\"}",
+      "notes": "",
+      "responseSnippet": "{\"_id\":\"6a9054e60749687ca6e9de07\",\"tutor\":\"6a9054e60749687ca6e9ddc4\",\"learner\":\"6a9054e60749687ca6e9"
+    },
+    {
+      "id": "TUTOR-05",
+      "name": "POST /api/tutoring/sessions/:id/rate (Post-session rating + Elo)",
+      "method": "POST",
+      "url": "/api/tutoring/sessions/6a9054e60749687ca6e9de07/rate",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 5,
+      "payloadSent": "{\"targetUserId\":\"6a9054e60749687ca6e9ddc4\",\"rating\":5,\"rubricScores\":{\"clarity\":",
+      "notes": "",
+      "responseSnippet": "{\"sessionId\":\"6a9054e60749687ca6e9de07\",\"targetUserId\":\"6a9054e60749687ca6e9ddc4\",\"score\":5,\"feedbac"
+    },
+    {
+      "id": "TUTOR-06",
+      "name": "POST /api/tutoring/sessions/:id/joint-explanation",
+      "method": "POST",
+      "url": "/api/tutoring/sessions/6a9054e60749687ca6e9de07/joint-explanation",
+      "status": 201,
+      "expected": [
+        201
+      ],
+      "passed": true,
+      "durationMs": 3,
+      "payloadSent": "{\"title\":\"Joint Study Notes: Dijkstra Implementation Pitfalls\",\"content\":\"Key pi",
+      "notes": "",
+      "responseSnippet": "{\"title\":\"Joint Study Notes: Dijkstra Implementation Pitfalls\",\"content\":\"Key pitfalls in Dijkstra: "
+    },
+    {
+      "id": "TOKEN-01",
+      "name": "GET /api/tokens/history",
+      "method": "GET",
+      "url": "/api/tokens/history",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 4,
+      "payloadSent": "none",
+      "notes": "",
+      "responseSnippet": "[{\"_id\":\"6a9054e60749687ca6e9de16\",\"fromUser\":{\"_id\":\"6a9054e60749687ca6e9ddc1\",\"name\":\"Alice Studen"
+    },
+    {
+      "id": "TOKEN-02",
+      "name": "POST /api/tokens/purchase (Privilege shop unlock)",
+      "method": "POST",
+      "url": "/api/tokens/purchase",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 4,
+      "payloadSent": "{\"privilegeName\":\"✨ Highlighted Profile Badge\",\"cost\":10}",
+      "notes": "",
+      "responseSnippet": "{\"tokenBalance\":110,\"privileges\":[{\"name\":\"✨ Highlighted Profile Badge\",\"expiresAt\":\"2026-09-26T15:1"
+    },
+    {
+      "id": "POST-01",
+      "name": "GET /api/posts/feed",
+      "method": "GET",
+      "url": "/api/posts/feed",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 4,
+      "payloadSent": "none",
+      "notes": "",
+      "responseSnippet": "{\"posts\":[],\"total\":0,\"page\":1,\"pages\":0}"
+    },
+    {
+      "id": "POST-02",
+      "name": "GET /api/posts/reels",
+      "method": "GET",
+      "url": "/api/posts/reels",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 1,
+      "payloadSent": "none",
+      "notes": "",
+      "responseSnippet": "[]"
+    },
+    {
+      "id": "POST-03",
+      "name": "POST /api/posts (Publish micro-learning post)",
+      "method": "POST",
+      "url": "/api/posts",
+      "status": 201,
+      "expected": [
+        201
+      ],
+      "passed": true,
+      "durationMs": 4,
+      "payloadSent": "{\"title\":\"Quick Tip: Big-O Space vs Time Tradeoffs\",\"content\":\"Always check if u",
+      "notes": "",
+      "responseSnippet": "{\"author\":{\"reputation\":{\"elo\":1260,\"ratingCount\":2,\"badges\":[]},\"_id\":\"6a9054e60749687ca6e9ddc4\",\"n"
+    },
+    {
+      "id": "POST-04",
+      "name": "POST /api/posts/:id/like",
+      "method": "POST",
+      "url": "/api/posts/6a9054e60749687ca6e9de31/like",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 3,
+      "payloadSent": "none",
+      "notes": "",
+      "responseSnippet": "{\"likesCount\":1,\"hasLiked\":true,\"likes\":[\"6a9054e60749687ca6e9ddc1\"]}"
+    },
+    {
+      "id": "POST-05",
+      "name": "POST /api/posts/:id/comment (Singular)",
+      "method": "POST",
+      "url": "/api/posts/6a9054e60749687ca6e9de31/comment",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 3,
+      "payloadSent": "{\"text\":\"Great insight on space complexity!\"}",
+      "notes": "",
+      "responseSnippet": "[{\"user\":{\"_id\":\"6a9054e60749687ca6e9ddc1\",\"name\":\"Alice Student\",\"avatar\":null},\"text\":\"Great insig"
+    },
+    {
+      "id": "POST-06",
+      "name": "POST /api/posts/:id/comments (Plural route from FEATURE_GUIDE.md)",
+      "method": "POST",
+      "url": "/api/posts/6a9054e60749687ca6e9de31/comments",
+      "status": 200,
+      "expected": [
+        200,
+        201
+      ],
+      "passed": true,
+      "durationMs": 3,
+      "payloadSent": "{\"text\":\"Checking plural route parity\"}",
+      "notes": "Probes if plural route is aliased",
+      "responseSnippet": "[{\"user\":{\"_id\":\"6a9054e60749687ca6e9ddc1\",\"name\":\"Alice Student\",\"avatar\":null},\"text\":\"Great insig"
+    },
+    {
+      "id": "POST-07",
+      "name": "POST /api/posts/:id/share (Reshare with commentary)",
+      "method": "POST",
+      "url": "/api/posts/6a9054e60749687ca6e9de31/share",
+      "status": 201,
+      "expected": [
+        201
+      ],
+      "passed": true,
+      "durationMs": 5,
+      "payloadSent": "{\"commentary\":\"Sharing this essential tip with my study circle.\"}",
+      "notes": "",
+      "responseSnippet": "{\"author\":{\"reputation\":{\"elo\":1200,\"ratingCount\":0,\"badges\":[]},\"_id\":\"6a9054e60749687ca6e9ddc1\",\"n"
+    },
+    {
+      "id": "EXAM-01",
+      "name": "POST /api/exams (Create exam)",
+      "method": "POST",
+      "url": "/api/exams",
+      "status": 201,
+      "expected": [
+        201
+      ],
+      "passed": true,
+      "durationMs": 3,
+      "payloadSent": "{\"title\":\"Algorithms Midterm Evaluation\",\"description\":\"Timed assessment on sear",
+      "notes": "",
+      "responseSnippet": "{\"title\":\"Algorithms Midterm Evaluation\",\"description\":\"Timed assessment on search and sort algorith"
+    },
+    {
+      "id": "EXAM-02",
+      "name": "GET /api/exams",
+      "method": "GET",
+      "url": "/api/exams",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 3,
+      "payloadSent": "none",
+      "notes": "",
+      "responseSnippet": "[]"
+    },
+    {
+      "id": "EXAM-03",
+      "name": "POST /api/exams/:id/infraction (Singular)",
+      "method": "POST",
+      "url": "/api/exams/6a9054e60749687ca6e9de52/infraction",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 3,
+      "payloadSent": "{\"type\":\"tab_switch\",\"details\":\"Window focus lost\"}",
+      "notes": "",
+      "responseSnippet": "{\"infractionCount\":1,\"status\":\"in-progress\"}"
+    },
+    {
+      "id": "EXAM-04",
+      "name": "POST /api/exams/:id/infractions (Plural from FEATURE_GUIDE.md)",
+      "method": "POST",
+      "url": "/api/exams/6a9054e60749687ca6e9de52/infractions",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 4,
+      "payloadSent": "{\"type\":\"tab_switch\",\"details\":\"Testing plural route parity\"}",
+      "notes": "Probes if plural route is aliased",
+      "responseSnippet": "{\"infractionCount\":2,\"status\":\"in-progress\"}"
+    },
+    {
+      "id": "EXAM-05",
+      "name": "POST /api/exams/:id/submit",
+      "method": "POST",
+      "url": "/api/exams/6a9054e60749687ca6e9de52/submit",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 4,
+      "payloadSent": "{\"answers\":{\"0\":\"O(N^2)\"}}",
+      "notes": "",
+      "responseSnippet": "{\"score\":10,\"status\":\"submitted\"}"
+    },
+    {
+      "id": "ANALYTICS-01",
+      "name": "GET /api/analytics/metrics",
+      "method": "GET",
+      "url": "/api/analytics/metrics",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 4,
+      "payloadSent": "none",
+      "notes": "",
+      "responseSnippet": "{\"reputation\":{\"elo\":1200,\"ratingCount\":0,\"badges\":[]},\"totalSessionsAttended\":1,\"completedSessions\""
+    },
+    {
+      "id": "ANALYTICS-02",
+      "name": "GET /api/analytics/export-gdpr without auth (Auth boundary check)",
+      "method": "GET",
+      "url": "/api/analytics/export-gdpr",
+      "status": 401,
+      "expected": [
+        401
+      ],
+      "passed": true,
+      "durationMs": 1,
+      "payloadSent": "none",
+      "notes": "Verifies unauthenticated access to GDPR export is strictly rejected with 401",
+      "responseSnippet": "{\"message\":\"Not authorized, no token provided\"}"
+    },
+    {
+      "id": "ANALYTICS-03",
+      "name": "GET /api/analytics/export-gdpr with auth token",
+      "method": "GET",
+      "url": "/api/analytics/export-gdpr",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 4,
+      "payloadSent": "none",
+      "notes": "",
+      "responseSnippet": "{\"exportedAt\":\"2026-08-27T15:16:54.367Z\",\"exportDate\":\"2026-08-27T15:16:54.367Z\",\"user\":{\"reputation"
+    },
+    {
+      "id": "ADMIN-01",
+      "name": "GET /api/admin/moderation-queue with student token (Forbidden check)",
+      "method": "GET",
+      "url": "/api/admin/moderation-queue",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "passed": true,
+      "durationMs": 2,
+      "payloadSent": "none",
+      "notes": "",
+      "responseSnippet": "{\"message\":\"Access forbidden: Admin privilege required\"}"
+    },
+    {
+      "id": "ADMIN-02",
+      "name": "GET /api/admin/moderation-queue with admin token",
+      "method": "GET",
+      "url": "/api/admin/moderation-queue",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 2,
+      "payloadSent": "none",
+      "notes": "",
+      "responseSnippet": "[]"
+    },
+    {
+      "id": "ADMIN-03",
+      "name": "POST /api/admin/flag/:id (Flag content)",
+      "method": "POST",
+      "url": "/api/admin/flag/6a9054e60749687ca6e9dde5",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "durationMs": 3,
+      "payloadSent": "{\"reason\":\"Requires clarification on edge cases\"}",
+      "notes": "",
+      "responseSnippet": "{\"ratingBreakdown\":{\"clarity\":5,\"depth\":4,\"structure\":5},\"_id\":\"6a9054e60749687ca6e9dde5\",\"title\":\"U"
+    }
+  ]
+}

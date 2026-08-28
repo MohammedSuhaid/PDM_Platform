@@ -26,3 +26,40 @@ export const getHistory = async (req, res, next) => {
     next(error);
   }
 };
+
+export const getBalance = async (req, res, next) => {
+  try {
+    res.json({ balance: req.user.tokenBalance ?? 100 });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getCatalog = async (req, res, next) => {
+  try {
+    const catalog = await tokenService.getShopCatalog();
+    res.json({ catalog });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getMyPrivileges = async (req, res, next) => {
+  try {
+    const privileges = await tokenService.getMyPrivileges(req.user._id);
+    res.json({ privileges });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const purchaseCatalog = async (req, res, next) => {
+  try {
+    const { privilegeId } = req.body;
+    if (!privilegeId) return res.status(400).json({ error: 'privilegeId is required' });
+    const result = await tokenService.buyCatalogPrivilege(req.user._id, privilegeId);
+    res.status(201).json(result);
+  } catch (error) {
+    next(error);
+  }
+};

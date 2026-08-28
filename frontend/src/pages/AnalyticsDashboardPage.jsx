@@ -21,8 +21,26 @@ export default function AnalyticsDashboardPage() {
     }
   };
 
-  const handleExportGDPR = () => {
-    window.open('/api/analytics/export-gdpr', '_blank');
+  const [exporting, setExporting] = useState(false);
+
+  const handleExportGDPR = async () => {
+    try {
+      setExporting(true);
+      const res = await api.get('/analytics/export-gdpr', { responseType: 'blob' });
+      const blobUrl = window.URL.createObjectURL(new Blob([res.data], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = `nexusedu-gdpr-export-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(blobUrl);
+    } catch (err) {
+      console.error('GDPR export failed:', err);
+      alert('Failed to export GDPR data: ' + (err.response?.data?.message || err.message));
+    } finally {
+      setExporting(false);
+    }
   };
 
   return (
@@ -32,8 +50,8 @@ export default function AnalyticsDashboardPage() {
           <h2 style={{ fontSize: '1.75rem', fontWeight: 800 }}>📊 Analytics & GDPR Dashboard</h2>
           <p style={{ color: 'var(--text-muted)' }}>Track learning velocity, tutoring throughput, and export compliance packages</p>
         </div>
-        <button type="button" className="btn btn-outline btn-sm" onClick={handleExportGDPR}>
-          📥 Export GDPR Data (.json)
+        <button type="button" className="btn btn-outline btn-sm" onClick={handleExportGDPR} disabled={exporting}>
+          {exporting ? '⏳ Generating...' : '📥 Export GDPR Data (.json)'}
         </button>
       </div>
 

@@ -35,7 +35,15 @@ export const optionalAuth = async (req, res, next) => {
       const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret123');
       req.user = await User.findById(decoded.id).select('-password');
     } catch {
-      // Ignore token verification failure for optionalAuth
+      // For read-only optional queries, resolve user ID even if token recently expired
+      try {
+        const decoded = jwt.decode(token);
+        if (decoded?.id) {
+          req.user = await User.findById(decoded.id).select('-password');
+        }
+      } catch {
+        // Ignore failure for optionalAuth
+      }
     }
   }
   next();

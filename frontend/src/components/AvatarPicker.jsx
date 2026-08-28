@@ -60,6 +60,12 @@ export default function AvatarPicker({ value, onChange, token, displayName }) {
       .toUpperCase() || '?';
   }
 
+  const generateAiAvatar = () => {
+    const seed = displayName || Math.random().toString(36).substring(7);
+    const aiUrl = `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(seed + Date.now())}&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf`;
+    onChange(aiUrl);
+  };
+
   return (
     <div className="avatar-picker" style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
@@ -113,6 +119,14 @@ export default function AvatarPicker({ value, onChange, token, displayName }) {
             onClick={() => fileRef.current?.click()}
           >
             📷 Upload New Photo
+          </button>
+          <button
+            type="button"
+            className="btn btn-outline btn-xs"
+            onClick={generateAiAvatar}
+            title="Generate custom AI vector avatar"
+          >
+            ✨ Generate AI Avatar
           </button>
           {value && (
             <button

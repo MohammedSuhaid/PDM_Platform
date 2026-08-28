@@ -3,6 +3,10 @@ import * as reelsService from '../services/reelsService.js';
 
 export const createPost = async (req, res, next) => {
   try {
+    const { content } = req.body;
+    if (!content || !content.trim()) {
+      return res.status(400).json({ message: 'Post content is required' });
+    }
     const post = await postService.createPost(req.user._id, req.body);
     res.status(201).json(post);
   } catch (error) {
@@ -44,7 +48,11 @@ export const addComment = async (req, res, next) => {
 
 export const sharePost = async (req, res, next) => {
   try {
-    const shared = await postService.sharePost(req.params.id, req.user._id, req.body.commentary);
+    const targetId = req.params.id || req.body.originalPostId || req.body.postId || req.body.sharedExplanationId || req.body.explanationId;
+    const shared = await postService.sharePost(req.user._id, {
+      ...req.body,
+      originalPostId: targetId
+    });
     res.status(201).json(shared);
   } catch (error) {
     next(error);

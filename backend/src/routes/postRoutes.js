@@ -11,6 +11,8 @@ router.post('/', protect, postController.createPost);
 router.post('/media/upload', protect, uploadRateLimiter, validateUploadFilename, uploadMedia.single('file'), postController.uploadMediaFile);
 router.post('/:id/like', protect, postController.toggleLike);
 router.post('/:id/comment', protect, postController.addComment);
+router.post('/:id/comments', protect, postController.addComment);
+router.post('/share', protect, postController.sharePost);
 router.post('/:id/share', protect, postController.sharePost);
 router.get('/timeline/my', protect, postController.getMyTimeline);
 
