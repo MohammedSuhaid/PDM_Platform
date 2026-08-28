@@ -38,6 +38,16 @@ All file links in this guide use **cross-platform relative paths**. Whether view
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
+### 🗄️ Database Architecture & Connection Lifecycle
+
+The data tier is built on **MongoDB 6.0+** managed via the **Mongoose 8.2 ODM**:
+
+- **Centralized Connection Handler ([`backend/src/config/db.js`](../backend/src/config/db.js))**: The `connectDB()` async function connects to `process.env.MONGO_URI` with an automatic fallback to local development database `mongodb://127.0.0.1:27017/et_platform`. On connection errors, the failure is logged and `process.exit(1)` gracefully halts the process in non-test environments.
+- **Ordered Server Boot Lifecycle ([`backend/src/server.js`](../backend/src/server.js))**: Node.js boots `server.js` by resolving environment configurations (`dotenv.config()`), executing `await connectDB()`, and only creating the HTTP server (`http.createServer(app)`) and Socket.io listeners (`initSockets(server)`) once the database connection pool is active.
+- **Kubernetes Health & Readiness Probes ([`backend/src/app.js`](../backend/src/app.js))**: The application exposes `/healthz/liveness` and `/healthz/readiness` endpoints. The readiness probe checks `mongoose.connection.readyState === 1` to ensure traffic is only routed when the database connection is live.
+- **Optimized Compound & Unique Indexing**: All 14 Mongoose models feature compound indexes (e.g., `{ isFlagged: 1, isApproved: 1, averageRating: -1 }` on `Explanation`, `{ requester: 1, recipient: 1 }` on `Connection`, and `{ isAcceptingSessions: 1 }` on `User`) ensuring O(1)/O(log N) query latency under load.
+- **In-Memory Testing Isolation**: All 30 Jest test suites instantiate ephemeral, in-memory MongoDB servers (`mongodb-memory-server`) to guarantee 100% deterministic test execution with zero external database dependencies.
+
 ---
 
 ## 3. Modules at a Glance
@@ -316,16 +326,22 @@ All file links in this guide use **cross-platform relative paths**. Whether view
 
 ### 📦 Module 7: Social Feed & Media Ingestion (F37 – F40)
 
-#### **F37: Micro-Learning Post Creation & Media Uploads**
-- **Description**: Interactive academic post creator supporting topic tags (`#React`, `#Python`), text bodies, and multi-format attachments (Images, PDF docs, Video) up to 100MB.
-- **Backend Model**: [`backend/src/models/Post.js`](../backend/src/models/Post.js)
+#### **F37: Micro-Learning Post Creation, Media Uploads & Educational Video Reels Stream**
+- **Description**: Interactive academic post and short-form educational video streaming ecosystem:
+  - **Academic Posts & Ingestion**: Text bodies with hashtags (`#React`, `#Python`) and multi-format attachments (Images, PDF docs, Video) up to 100MB with MIME validation and path traversal sanitization.
+  - **Educational Video Reels Feed (`/reels`)**: Vertical snap-scrolling video feed filtering educational reels by academic topic (`JavaScript`, `Python`, `React`, `Machine Learning`, `System Design`, `DevOps`, `SQL`, etc.).
+  - **Multi-Source Video Engine (`ReelMedia.jsx`)**: Intelligent source detection rendering self-hosted MP4/WebM/MOV streams via native HTML5 video with HTTP 206 Partial Content range requests, HLS adaptive streams, YouTube embeds via `youtube-nocookie.com`, Vimeo embeds, and Twitch clips.
+  - **Autoplay/Autopause Telemetry**: Viewport monitoring via the `IntersectionObserver` API (≥50% visibility threshold) dynamically playing active reels while pausing off-screen videos to preserve memory and bandwidth.
+  - **Social Video Interactions**: Double-click heart burst animation with coordinate-based positioning, keyboard hotkeys (`↓`/`J` next, `↑`/`K` prev, `L` like), optimistic likes, and slide-in comment drawers.
+  - **Resilient Zero-Redirect Fallbacks**: Automatic fallback card rendering with graceful retry/open buttons if external media embeds fail or have broken status.
+- **Backend Models**: [`backend/src/models/Post.js`](../backend/src/models/Post.js)
+- **Backend Services**: [`backend/src/services/postService.js`](../backend/src/services/postService.js), [`backend/src/services/reelsService.js`](../backend/src/services/reelsService.js)
 - **Backend Middleware**: [`backend/src/middleware/upload.js`](../backend/src/middleware/upload.js) (Path traversal protection & MIME validation)
-- **Backend Service**: [`backend/src/services/postService.js`](../backend/src/services/postService.js)
-- **Backend Controller**: [`backend/src/controllers/postController.js`](../backend/src/controllers/postController.js)
-- **Backend Route**: [`backend/src/routes/postRoutes.js`](../backend/src/routes/postRoutes.js)
-- **Frontend Page**: [`frontend/src/pages/SocialFeedPage.jsx`](../frontend/src/pages/SocialFeedPage.jsx)
-- **Frontend Component**: [`frontend/src/components/MediaUploader.jsx`](../frontend/src/components/MediaUploader.jsx)
-- **Automated Tests**: [`backend/tests/postService.test.js`](../backend/tests/postService.test.js)
+- **Backend Controllers**: [`backend/src/controllers/postController.js`](../backend/src/controllers/postController.js)
+- **Backend Routes**: [`backend/src/routes/postRoutes.js`](../backend/src/routes/postRoutes.js)
+- **Frontend Pages**: [`frontend/src/pages/SocialFeedPage.jsx`](../frontend/src/pages/SocialFeedPage.jsx), [`frontend/src/pages/ReelsPage.jsx`](../frontend/src/pages/ReelsPage.jsx)
+- **Frontend Components**: [`frontend/src/components/MediaUploader.jsx`](../frontend/src/components/MediaUploader.jsx), [`frontend/src/components/ReelMedia.jsx`](../frontend/src/components/ReelMedia.jsx), [`frontend/src/components/ShareModal.jsx`](../frontend/src/components/ShareModal.jsx)
+- **Automated Tests**: [`backend/tests/postService.test.js`](../backend/tests/postService.test.js), [`backend/tests/reelsService.test.js`](../backend/tests/reelsService.test.js), [`backend/tests/reelsDiagnosis.test.js`](../backend/tests/reelsDiagnosis.test.js)
 
 #### **F38: Topic Onboarding & Filter Bar**
 - **Description**: Topic selection chips allowing users to filter the social feed by academic domains with persistent preferences.
